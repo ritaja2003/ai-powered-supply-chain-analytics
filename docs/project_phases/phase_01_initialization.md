@@ -13,20 +13,27 @@ A clear structure separates concerns (ingestion, SQL, Python, reports, docs). Th
 4. Added `.gitignore` (secrets, data files, Python/Jupyter artifacts) and `.env.example`.
 5. Added `requirements.txt` with the core Python dependencies.
 6. Initialized Git on the `main` branch and made the initial commit.
+7. Created the public repo `ritaja2003/ai-powered-supply-chain-analytics` through the GitHub web UI. It was created empty, with no README, .gitignore or license, so its history wouldn't conflict with the local commit.
+8. Added `origin` and pushed with `git push -u origin main`. The `-u` flag sets upstream tracking, so later commands can be plain `git push` / `git pull`.
 
 ## Key concepts
 - **`.gitkeep`**: Git tracks files, not folders. An empty placeholder file keeps empty folders in the repo.
 - **`.env` vs `.env.example`**: `.env` holds real secrets and is ignored. `.env.example` lists the variable names with dummy values so others know what to configure.
 - **`.gitignore` order matters**: `.env*` is ignored, then `!.env.example` re-includes the template.
 
-## GitHub setup (manual steps)
-1. Install GitHub CLI: `winget install --id GitHub.cli`. Then open a new terminal so `gh` is on PATH.
-2. Authenticate: `gh auth login` → GitHub.com → HTTPS → "Login with a web browser". Never paste tokens into chat.
-3. Create and push: `gh repo create ai-powered-supply-chain-analytics --public --source . --remote origin --push`
-4. Verify: `git remote -v` and `gh repo view --web`.
+## GitHub setup (as done)
+1. github.com/new → name `ai-powered-supply-chain-analytics`, Public, no README/.gitignore/license.
+2. `git remote add origin https://github.com/ritaja2003/ai-powered-supply-chain-analytics.git`
+3. `git push -u origin main`
+4. Verify: `git remote -v`, then `git fetch && git status -sb` shows `main...origin/main` with nothing ahead or behind.
+
+Optional later: install GitHub CLI (`winget install --id GitHub.cli`, then `gh auth login`) for PR and issue management from the terminal.
+
+## Security note: credential storage
+Git's credential helper on this machine is `store`, which keeps the GitHub credential as **plain text** in `~/.git-credentials`. The safer option is Git Credential Manager, which ships with Git for Windows and uses the Windows Credential Manager. To switch: `git config --global credential.helper manager`. Then delete `~/.git-credentials`, and sign in through the browser on your next push.
 
 ## Validation checklist
-- [ ] `git status` is clean
-- [ ] `git check-ignore .env` reports `.env` as ignored
-- [ ] Remote `origin` points to the GitHub repo
-- [ ] Repo is visible on GitHub with the README rendered
+- [x] `git status` is clean
+- [x] `git check-ignore .env` reports `.env` as ignored
+- [x] Remote `origin` points to the GitHub repo
+- [x] Repo is visible on GitHub, with all folders and the initial commit

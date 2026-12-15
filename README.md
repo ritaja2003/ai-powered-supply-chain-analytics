@@ -2,7 +2,7 @@
 
 An end-to-end, automated analytics pipeline that ingests daily sales data from email, stores it in a cloud PostgreSQL star schema, calculates supply chain KPIs (OTIF, fill rates), and turns them into business insights using AI.
 
-> **Status:** Phase 1 of 10 (Project Initialization). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
+> **Status:** Phase 1 of 10 complete. Next: Phase 2 (Dataset Exploration). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
 
 ---
 
@@ -97,7 +97,7 @@ AI-Supply-Chain-Analytics/
 **Prerequisites:** Python 3.10+, Git, a Supabase account, an n8n instance (cloud or self-hosted), and an Open Exchange Rates App ID.
 
 ```bash
-git clone https://github.com/<your-username>/ai-powered-supply-chain-analytics.git
+git clone https://github.com/ritaja2003/ai-powered-supply-chain-analytics.git
 cd ai-powered-supply-chain-analytics
 
 python -m venv .venv
@@ -113,7 +113,7 @@ Detailed setup for Supabase, n8n and the API will be added as each phase is comp
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Project Initialization | In progress |
+| 1 | Project Initialization | ✅ Complete |
 | 2 | Dataset Exploration & Data Dictionary | Pending |
 | 3 | PostgreSQL / Supabase Setup | Pending |
 | 4 | n8n Automation | Pending |
