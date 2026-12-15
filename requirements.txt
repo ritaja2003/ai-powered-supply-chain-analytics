@@ -1,0 +1,17 @@
+# Core data processing
+pandas>=2.2
+numpy>=1.26
+
+# PostgreSQL connectivity
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
+
+# Configuration & HTTP
+python-dotenv>=1.0
+requests>=2.31
+
+# Exploration
+jupyter>=1.0
+
+# Testing
+pytest>=8.0
