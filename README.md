@@ -78,7 +78,7 @@ Star schema. Columns will be finalized in Phase 2 after inspecting the actual CS
 
 ```
 AI-Supply-Chain-Analytics/
-├── data/            # raw (india/, usa/) and processed datasets — CSVs are git-ignored
+├── data/            # raw source CSVs (historical/, india/, usa/) and processed outputs (ignored)
 ├── database/        # schema DDL, migrations, seeds, validation scripts
 ├── n8n/             # exported n8n workflow JSON files
 ├── notebooks/       # exploratory Jupyter notebooks

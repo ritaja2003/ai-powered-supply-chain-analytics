@@ -1,6 +1,10 @@
 # Data
 
-Source: the tutorial dataset for this project (the course's `Dataset.zip`). The files are copied unchanged, and byte-for-byte comparison confirmed they match the originals.
+## Data source
+
+The sample dataset comes from the tutorial course *End-to-End Supply Chain Analytics Project using AI Tools (Quadratic, n8n)* (`Dataset.zip`). It describes a fictional organic food manufacturer. Customer names are used only as sample labels, and the records are not real transactions. All credit for the dataset goes to the course authors.
+
+The files are copied unchanged, and byte-for-byte comparison confirmed they match the originals.
 
 ## Layout
 
@@ -21,13 +25,14 @@ Source: the tutorial dataset for this project (the course's `Dataset.zip`). The 
 | `historical/fact_aggregate.csv` | 13,467 | One row per order |
 | `historical/fact_order_line.csv` | 24,195 | One row per order line (order × product) |
 | `india/fact_aggregate_india_2025-05-17.csv` | 128 | Orders for one day (India) |
-| `india/fact_order_line_india_2025-05-17.csv` | 225 | Order lines for one day (India) |
-| `usa/fact_aggregate_usa_2025-05-17.csv` | 56 | Orders for one day (USA) |
+| `india/fact_order_line_india_2025-05-17.csv` | 226 | Order lines for one day (India) |
+| `usa/fact_aggregate_usa_2025-05-17.csv` | 57 | Orders for one day (USA) |
 | `usa/fact_order_line_usa_2025-05-17.csv` | 109 | Order lines for one day (USA) |
 
-Row counts are line counts minus the header. They will be re-checked with Pandas during profiling in Phase 2.
+Row counts come from `pandas.read_csv` (data rows, header excluded). A plain line count gets some files wrong, because their last row has no trailing newline.
 
 ## Rules
 - **Raw data is immutable.** Transformations write to `processed/`, never back to `raw/`.
-- **CSV/Excel/Parquet files are git-ignored.** The dataset comes from course material, so it is not redistributed in this public repo. To reproduce the project, place the files in the folders above.
+- **Raw CSVs are committed** so the project can be reproduced right after cloning. `.gitattributes` marks `data/raw/**` as `-text`, so Git never rewrites their line endings.
+- **Processed outputs are git-ignored.** The pipeline regenerates them from the raw files.
 - Column descriptions, types and data-quality findings will go in `docs/data_dictionary/` (Phase 2).

@@ -2,3 +2,6 @@
 * text=auto eol=lf
 *.png binary
 *.jpg binary
+
+# Raw data must stay byte-identical to the source: no line-ending conversion
+data/raw/** -text

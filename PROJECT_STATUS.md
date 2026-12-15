@@ -46,7 +46,7 @@ Reference material, kept locally and **not committed** because it is course cont
 
 ### Phase 2 (in progress)
 - [x] Dataset obtained from the tutorial's `Dataset.zip`. The Kaggle "AtliQ Mart" dataset was considered but rejected because it is India-only.
-- [x] 9 CSVs copied into `data/raw/historical/`, `data/raw/india/` and `data/raw/usa/`. All 9 are byte-identical to the source, and Git ignores them.
+- [x] 9 CSVs copied into `data/raw/historical/`, `data/raw/india/` and `data/raw/usa/`. All 9 are byte-identical to the source and committed to Git.
 
 ## Pending Milestones (Phase 2)
 
@@ -70,7 +70,7 @@ Reference material, kept locally and **not committed** because it is course cont
 | `data/README.md` | Data layout, file inventory, rules |
 | `n8n/README.md` | n8n workflow folder conventions |
 | `.gitignore` | Keeps secrets, data files and build artifacts out of Git |
-| `.gitattributes` | Keeps line endings consistent (LF) across operating systems |
+| `.gitattributes` | Keeps line endings consistent (LF), and keeps raw data byte-identical |
 | `.env.example` | Template for required environment variables |
 | `requirements.txt` | Python dependencies |
 
@@ -101,12 +101,12 @@ Reference material, kept locally and **not committed** because it is course cont
 
 | Date | Decision | Reason |
 |---|---|---|
-| 2026-12-15 | Raw/processed CSV files are git-ignored by default | Avoid committing business data until it has been inspected in Phase 2. We may commit small sample files later. |
+| 2026-12-15 | ~~Raw/processed CSV files are git-ignored by default~~ (superseded below) | Avoid committing business data until it had been inspected |
 | 2026-12-15 | `.gitkeep` files are used for empty folders | Git does not track empty directories. They will be removed as real files are added. |
 | 2026-12-15 | Repo created through the GitHub web UI instead of `gh` | `gh` was not installed. It was created empty (no README/license) to avoid history conflicts with the local commit. |
 | 2026-12-15 | Project moved to `D:\AI-Supply-Chain-Analytics` | Permanent location, chosen by the user |
 | 2026-12-15 | Added `data/raw/historical/` for the bulk-load files | Dataset has two kinds of files: a historical bulk load (India + USA combined) and daily per-region email files. Raw file names are kept unchanged. |
-| 2026-12-15 | Dataset CSVs are never committed | They are course material with unclear redistribution rights |
+| 2026-12-15 | Raw dataset CSVs are committed (user choice; replaces the earlier ignore-by-default rule) | Lets anyone reproduce the project from a clone. Small (~2.4 MB). Course credited in `data/README.md`. `data/raw/** -text` keeps the bytes unchanged. Processed outputs stay ignored. |
 
 ## Next Recommended Action
 
