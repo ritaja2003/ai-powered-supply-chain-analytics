@@ -13,14 +13,16 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 
 ## Current Phase
 
-**Phase 1: Project Initialization ✅ complete.** Next up: **Phase 2: Dataset Exploration**.
+**Phase 2: Dataset Exploration 🟡 in progress.** Raw data is in place, and profiling is next.
+
+Reference material, kept locally and **not committed** because it is course content: `C:\Users\Admin\Downloads\end-to-end-supply-chain-analytics-project-using-ai-tools-quadratic-n8n\` contains setup PDFs (n8n local host, Supabase, Gmail OAuth), `Supply_Chain_Concepts.pdf`, `SC_Concepts_Example.xlsx`, `Quadratic_Excerises.pdf` and `Required_Prompts.pdf`.
 
 ## Phase Tracker
 
 | # | Phase | Status |
 |---|---|---|
 | 1 | Project Initialization | ✅ Complete |
-| 2 | Dataset Exploration | ⚪ Pending (next) |
+| 2 | Dataset Exploration | 🟡 In progress |
 | 3 | PostgreSQL / Supabase Setup | ⚪ Pending |
 | 4 | n8n Automation | ⚪ Pending |
 | 5 | Python Data Processing | ⚪ Pending |
@@ -42,9 +44,12 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 - [x] Public GitHub repo created via the GitHub web UI
 - [x] Remote `origin` connected and `main` pushed. Local and remote are at the same commit.
 
+### Phase 2 (in progress)
+- [x] Dataset obtained from the tutorial's `Dataset.zip`. The Kaggle "AtliQ Mart" dataset was considered but rejected because it is India-only.
+- [x] 9 CSVs copied into `data/raw/historical/`, `data/raw/india/` and `data/raw/usa/`. All 9 are byte-identical to the source, and Git ignores them.
+
 ## Pending Milestones (Phase 2)
 
-- [ ] Obtain India and USA CSV files (aggregate + order lines) and place them in `data/raw/`
 - [ ] Profile columns, data types, nulls and duplicates
 - [ ] Map relationships between tables
 - [ ] Write the data dictionary
@@ -52,7 +57,7 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 
 ## Blockers
 
-- None. Phase 2 needs the CSV files from the user.
+- None.
 
 ## Files Created / Modified
 
@@ -62,7 +67,7 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 | `PROJECT_STATUS.md` | This progress tracker |
 | `docs/architecture/architecture.md` | Architecture and design decisions |
 | `docs/project_phases/phase_01_initialization.md` | Phase 1 notes |
-| `data/README.md` | Data folder conventions |
+| `data/README.md` | Data layout, file inventory, rules |
 | `n8n/README.md` | n8n workflow folder conventions |
 | `.gitignore` | Keeps secrets, data files and build artifacts out of Git |
 | `.gitattributes` | Keeps line endings consistent (LF) across operating systems |
@@ -85,7 +90,7 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 | Commit | Description |
 |---|---|
 | `6fd69ab` | chore: initialize project structure and documentation |
-| _next_ | docs: mark Phase 1 complete |
+| `ef42c9e` | docs: mark Phase 1 complete and record GitHub setup |
 
 ## Known Issues
 
@@ -100,7 +105,9 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 | 2026-12-15 | `.gitkeep` files are used for empty folders | Git does not track empty directories. They will be removed as real files are added. |
 | 2026-12-15 | Repo created through the GitHub web UI instead of `gh` | `gh` was not installed. It was created empty (no README/license) to avoid history conflicts with the local commit. |
 | 2026-12-15 | Project moved to `D:\AI-Supply-Chain-Analytics` | Permanent location, chosen by the user |
+| 2026-12-15 | Added `data/raw/historical/` for the bulk-load files | Dataset has two kinds of files: a historical bulk load (India + USA combined) and daily per-region email files. Raw file names are kept unchanged. |
+| 2026-12-15 | Dataset CSVs are never committed | They are course material with unclear redistribution rights |
 
 ## Next Recommended Action
 
-Start **Phase 2: Dataset Exploration**. Provide the four CSV files (India aggregate, India order lines, USA aggregate, USA order lines) so they can be placed in `data/raw/india/` and `data/raw/usa/`.
+Continue **Phase 2**: profile every CSV with Pandas (types, nulls, duplicates, key relationships), write the data dictionary, and design the star schema.
