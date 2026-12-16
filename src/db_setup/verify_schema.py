@@ -206,23 +206,26 @@ def check_stage_file(conn: Connection, r: Results) -> None:
     with path.open(newline="", encoding="utf-8-sig") as fh:
         rows = list(csv.DictReader(fh))  # keys are the raw headers, e.g. "On Time In Full"
     payload = json.dumps(rows)
+    # Stage the real rows under a file name that can never be a real delivery
+    # (the real name is already in the load log once data is loaded).
+    test_name = "fact_order_line_india_1999-01-01.csv"
     call = text("SELECT status, rows_staged, kind, market FROM stage_file(:f, CAST(:rows AS jsonb), 'verify')")
 
     trans = conn.begin()
     try:
-        first = conn.execute(call, {"f": path.name, "rows": payload}).one()
+        first = conn.execute(call, {"f": test_name, "rows": payload}).one()
         r.check(tuple(first) == ("staged", len(rows), "order_lines", "India"),
                 f"stage_file stages a real file ({len(rows)} India order lines)", f"got {tuple(first)}")
 
         staged = conn.execute(text(
             "SELECT COUNT(*), COUNT(on_time_in_full), MIN(order_placement_date) "
-            "FROM stg_order_lines WHERE source_file = :f"), {"f": path.name}).one()
+            "FROM stg_order_lines WHERE source_file = :f"), {"f": test_name}).one()
         r.check(tuple(staged) == (len(rows), len(rows), "17-05-2025"),
                 "staged rows keep raw text and map 'On Time In Full' -> on_time_in_full", f"got {tuple(staged)}")
 
-        again = conn.execute(call, {"f": path.name, "rows": payload}).one()
+        again = conn.execute(call, {"f": test_name, "rows": payload}).one()
         total = conn.execute(text("SELECT COUNT(*) FROM stg_order_lines WHERE source_file = :f"),
-                             {"f": path.name}).scalar()
+                             {"f": test_name}).scalar()
         r.check(again[0] == "duplicate" and total == len(rows),
                 "sending the same file again is a no-op ('duplicate')", f"got {again[0]}, {total} rows")
 

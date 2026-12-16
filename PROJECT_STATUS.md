@@ -13,6 +13,8 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 
 ## Current Phase
 
+**Phase 7: KPIs ✅ complete.** KPI views in Supabase match an independent Python calculation from the raw CSVs on all 80 rows. Overall OTIF 28.77 %, Line Fill Rate 65.95 %, Volume Fill Rate 96.60 %; all 35 customers below OTIF target. Next: **Phase 8, Quadratic AI**. Guide: `docs/project_phases/phase_07_kpis.md`, report: `reports/kpi_analysis/kpi_summary.md`.
+
 **Phase 6: Date & Currency ✅ complete.** 78 daily USD→INR rates (Open Exchange Rates) cover every order date; range 84.22–87.47. Next: **Phase 7, KPIs** (Python + SQL). Guide: `docs/project_phases/phase_06_date_currency.md`.
 
 **Phase 5: Python Data Processing ✅ complete.** Star schema loaded and verified: 13,652 orders and 24,530 lines (historical + India/USA daily), totals identical to the source CSVs; Python and PostgreSQL flag calculations agree. Next: **Phase 6, Date & Currency**. Guide: `docs/project_phases/phase_05_python_processing.md`.
@@ -29,7 +31,7 @@ Reference material, kept locally and **not committed** because it is course cont
 | 4 | n8n Automation | ✅ Complete |
 | 5 | Python Data Processing | ✅ Complete |
 | 6 | Date & Currency | ✅ Complete |
-| 7 | Supply Chain KPI Development | ⚪ Pending |
+| 7 | Supply Chain KPI Development | ✅ Complete |
 | 8 | Quadratic AI Analysis | ⚪ Pending |
 | 9 | Business Insights | ⚪ Pending |
 | 10 | Final Documentation | ⚪ Pending |
@@ -104,7 +106,11 @@ Reference material, kept locally and **not committed** because it is course cont
 
 ## Pending Milestones (Phase 7)
 
-- [ ] KPIs (LIFR, VOFR, OT%, IF%, OTIF%) in SQL and Python, validated against each other
+- [x] KPI views (migration 004) + `kpis.py` + `validate_kpis.py`; 80/80 rows match; report generated
+
+## Pending Milestones (Phase 8)
+
+- [ ] Quadratic AI analysis of the KPI data, validated against the SQL/Python numbers
 
 ## Blockers
 
@@ -217,5 +223,5 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 
 ## Next Recommended Action
 
-1. Start Phase 7 (KPIs): line-level LIFR/VOFR and order-level OT/IF/OTIF in SQL views and Python, cross-validated.
+1. Start Phase 8 (Quadratic AI): connect Quadratic to the KPI views (read-only) and validate its answers against `kpi_summary.md`.
 3. Consider resetting the Supabase database password: it was pasted into the chat once (then update `.env`).

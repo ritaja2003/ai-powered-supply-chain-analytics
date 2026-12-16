@@ -2,7 +2,7 @@
 
 An end-to-end, automated analytics pipeline that ingests daily sales data from email, stores it in a cloud PostgreSQL star schema, calculates supply chain KPIs (OTIF, fill rates), and turns them into business insights using AI.
 
-> **Status:** Phases 1–6 of 10 complete. Next: Phase 7 (KPIs). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
+> **Status:** Phases 1–7 of 10 complete. Next: Phase 8 (Quadratic AI). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
 
 ---
 
@@ -68,8 +68,8 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 | 4 | n8n Automation | ✅ Complete |
 | 5 | Python Data Processing | ✅ Complete |
 | 6 | Date & Currency | ✅ Complete |
-| 7 | Supply Chain KPI Development | ⬜ Next |
-| 8 | Quadratic AI Analysis | ⬜ Pending |
+| 7 | Supply Chain KPI Development | ✅ Complete |
+| 8 | Quadratic AI Analysis | ⬜ Next |
 | 9 | Business Insights | ⬜ Pending |
 | 10 | Final Documentation | ⬜ Pending |
 
@@ -157,13 +157,30 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 | Tests | `tests/test_fx_rates.py` (8 tests) |
 | Docs | `docs/project_phases/phase_06_date_currency.md` |
 
-### Phase 7: Supply Chain KPI Development ⬜ Next
+### Phase 7: Supply Chain KPI Development ✅
 
-Planned: Line Fill Rate and Volume Fill Rate (line level), On-Time %, In-Full % and OTIF % (order level), implemented as SQL views and in Python and cross-validated. Breakdowns by customer, product, market and week, compared with customer targets. Planned folders: `sql/kpis/`, `src/analytics/`, `tests/`.
+**What we did:** built the five KPIs as SQL views in Supabase (overall, by market, by customer against targets, by product, by week) and again in Python from the raw CSVs, with its own flag calculation and order roll-up. A validator compares every row and column and writes the KPI report only if all match. Line KPIs count order lines; order KPIs count orders, and product views show line KPIs only.
 
-### Phases 8–10 ⬜ Pending
+**Result:**
+- 80 of 80 KPI rows match between SQL and Python.
+- Overall: On-Time 59.23 %, In-Full 52.62 %, **OTIF 28.77 %**, Line Fill Rate 65.95 %, Volume Fill Rate 96.60 %.
+- All 35 customers are below their OTIF target. Report: [kpi_summary.md](reports/kpi_analysis/kpi_summary.md).
 
-Quadratic AI analysis (validated against SQL/Python), business insights in `reports/`, and final documentation.
+| Area | Files / folders |
+|---|---|
+| SQL | `database/migrations/004_kpi_views.sql` |
+| Code | `src/analytics/kpis.py`, `src/analytics/validate_kpis.py`, `src/db_setup/verify_schema.py` (test file name) |
+| Tests | `tests/test_kpis.py` (5 tests) |
+| Reports | `reports/kpi_analysis/kpi_summary.md` |
+| Docs | `docs/project_phases/phase_07_kpis.md` |
+
+### Phase 8: Quadratic AI Analysis ⬜ Next
+
+Planned: analyse the KPI views with Quadratic AI and check its answers against the validated SQL/Python numbers.
+
+### Phases 9–10 ⬜ Pending
+
+Business insights in `reports/business_insights/`, and final documentation.
 
 ---
 
@@ -198,19 +215,19 @@ AI-Supply-Chain-Analytics/
 ├── database/
 │   ├── schema/          # 001 star schema, 002 RLS (Phases 2-3)
 │   ├── seeds/           # 001 dim_date (Phase 3)
-│   └── migrations/      # 001 staging, 002 stage_file(), 003 load log (Phases 4-5)
+│   └── migrations/      # 001 staging, 002 stage_file(), 003 load log, 004 KPI views (Phases 4-7)
 ├── n8n/
 │   ├── workflows/       # daily_orders_ingest.json (Phase 4)
 │   └── code/            # parse_csv_attachments.js (Phase 4)
 ├── src/
 │   ├── utils/           # db.py, data_quality.py
-│   ├── analytics/       # profile_raw_data.py (KPIs in Phase 7)
+│   ├── analytics/       # profile_raw_data.py, kpis.py, validate_kpis.py (Phase 7)
 │   ├── db_setup/        # check_connection, apply_schema, migrate, verify_schema
 │   ├── transformation/  # clean.py (Phase 5)
 │   └── ingestion/       # load_star_schema.py (Phase 5), load_fx_rates.py (Phase 6)
-├── sql/                 # KPI and business queries (Phase 7+)
-├── tests/               # 55 unit tests
-├── reports/             # KPI analysis, insights, visualizations (Phases 8-9)
+├── sql/                 # ad-hoc business queries (Phase 9)
+├── tests/               # 60 unit tests
+├── reports/             # kpi_analysis/kpi_summary.md (Phase 7), insights (Phase 9)
 ├── notebooks/           # exploratory notebooks
 ├── docs/
 │   ├── architecture/
@@ -259,9 +276,12 @@ python -m src.ingestion.load_star_schema
 
 # Phase 6: exchange rates
 python -m src.ingestion.load_fx_rates
+
+# Phase 7: KPIs (SQL vs Python) + report
+python -m src.analytics.validate_kpis
 ```
 
-Step-by-step guides: [Phase 3](docs/project_phases/phase_03_supabase_setup.md) · [Phase 4](docs/project_phases/phase_04_n8n_automation.md) · [Phase 5](docs/project_phases/phase_05_python_processing.md) · [Phase 6](docs/project_phases/phase_06_date_currency.md)
+Step-by-step guides: [Phase 3](docs/project_phases/phase_03_supabase_setup.md) · [Phase 4](docs/project_phases/phase_04_n8n_automation.md) · [Phase 5](docs/project_phases/phase_05_python_processing.md) · [Phase 6](docs/project_phases/phase_06_date_currency.md) · [Phase 7](docs/project_phases/phase_07_kpis.md)
 
 ## Security
 
