@@ -13,6 +13,8 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 
 ## Current Phase
 
+**Phase 6: Date & Currency ✅ complete.** 78 daily USD→INR rates (Open Exchange Rates) cover every order date; range 84.22–87.47. Next: **Phase 7, KPIs** (Python + SQL). Guide: `docs/project_phases/phase_06_date_currency.md`.
+
 **Phase 5: Python Data Processing ✅ complete.** Star schema loaded and verified: 13,652 orders and 24,530 lines (historical + India/USA daily), totals identical to the source CSVs; Python and PostgreSQL flag calculations agree. Next: **Phase 6, Date & Currency**. Guide: `docs/project_phases/phase_05_python_processing.md`.
 
 Reference material, kept locally and **not committed** because it is course content: `C:\Users\Admin\Downloads\end-to-end-supply-chain-analytics-project-using-ai-tools-quadratic-n8n\` contains setup PDFs (n8n local host, Supabase, Gmail OAuth), `Supply_Chain_Concepts.pdf`, `SC_Concepts_Example.xlsx`, `Quadratic_Excerises.pdf` and `Required_Prompts.pdf`.
@@ -26,7 +28,7 @@ Reference material, kept locally and **not committed** because it is course cont
 | 3 | PostgreSQL / Supabase Setup | ✅ Complete |
 | 4 | n8n Automation | ✅ Complete |
 | 5 | Python Data Processing | ✅ Complete |
-| 6 | Date & Currency Transformation | ⚪ Pending |
+| 6 | Date & Currency | ✅ Complete |
 | 7 | Supply Chain KPI Development | ⚪ Pending |
 | 8 | Quadratic AI Analysis | ⚪ Pending |
 | 9 | Business Insights | ⚪ Pending |
@@ -98,7 +100,11 @@ Reference material, kept locally and **not committed** because it is course cont
 
 ## Pending Milestones (Phase 6)
 
-- [ ] Fetch INR/USD rates from Open Exchange Rates into `fx_rates`
+- [x] 78 USD→INR rates in `fx_rates` (`load_fx_rates.py`, 8 tests); 0 order dates without a rate
+
+## Pending Milestones (Phase 7)
+
+- [ ] KPIs (LIFR, VOFR, OT%, IF%, OTIF%) in SQL and Python, validated against each other
 
 ## Blockers
 
@@ -211,5 +217,5 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 
 ## Next Recommended Action
 
-1. Start Phase 6 (Date & Currency): fetch exchange rates into `fx_rates`. User adds an Open Exchange Rates App ID to `.env` (never in chat).
+1. Start Phase 7 (KPIs): line-level LIFR/VOFR and order-level OT/IF/OTIF in SQL views and Python, cross-validated.
 3. Consider resetting the Supabase database password: it was pasted into the chat once (then update `.env`).

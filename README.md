@@ -2,7 +2,7 @@
 
 An end-to-end, automated analytics pipeline that ingests daily sales data from email, stores it in a cloud PostgreSQL star schema, calculates supply chain KPIs (OTIF, fill rates), and turns them into business insights using AI.
 
-> **Status:** Phases 1–5 of 10 complete. Next: Phase 6 (Date & Currency). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
+> **Status:** Phases 1–6 of 10 complete. Next: Phase 7 (KPIs). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
 
 ---
 
@@ -139,7 +139,7 @@ Requires Node.js 24+. Install with `npm install -g n8n`, start with `n8n start`,
 | 3 | PostgreSQL / Supabase Setup | ✅ Complete |
 | 4 | n8n Automation | ✅ Complete |
 | 5 | Python Data Processing | Complete |
-| 6 | Date & Currency Transformation | Pending |
+| 6 | Date & Currency | Complete |
 | 7 | Supply Chain KPI Development | Pending |
 | 8 | Quadratic AI Analysis | Pending |
 | 9 | Business Insights | Pending |
