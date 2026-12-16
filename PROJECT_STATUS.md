@@ -13,7 +13,7 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 
 ## Current Phase
 
-**Phase 4: n8n Automation ✅ complete.** Both daily emails (India, USA) flowed Gmail → n8n → Supabase staging, identical to the source files. Next: **Phase 5, Python Data Processing** (validate staging + load historical and daily data into the star schema).
+**Phase 5: Python Data Processing ✅ complete.** Star schema loaded and verified: 13,652 orders and 24,530 lines (historical + India/USA daily), totals identical to the source CSVs; Python and PostgreSQL flag calculations agree. Next: **Phase 6, Date & Currency**. Guide: `docs/project_phases/phase_05_python_processing.md`.
 
 Reference material, kept locally and **not committed** because it is course content: `C:\Users\Admin\Downloads\end-to-end-supply-chain-analytics-project-using-ai-tools-quadratic-n8n\` contains setup PDFs (n8n local host, Supabase, Gmail OAuth), `Supply_Chain_Concepts.pdf`, `SC_Concepts_Example.xlsx`, `Quadratic_Excerises.pdf` and `Required_Prompts.pdf`.
 
@@ -25,7 +25,7 @@ Reference material, kept locally and **not committed** because it is course cont
 | 2 | Dataset Exploration | ✅ Complete |
 | 3 | PostgreSQL / Supabase Setup | ✅ Complete |
 | 4 | n8n Automation | ✅ Complete |
-| 5 | Python Data Processing | ⚪ Pending |
+| 5 | Python Data Processing | ✅ Complete |
 | 6 | Date & Currency Transformation | ⚪ Pending |
 | 7 | Supply Chain KPI Development | ⚪ Pending |
 | 8 | Quadratic AI Analysis | ⚪ Pending |
@@ -94,7 +94,11 @@ Reference material, kept locally and **not committed** because it is course cont
 
 ## Pending Milestones (Phase 5)
 
-- [ ] Plan Phase 5: validate staged rows, load dimensions, historical facts and daily facts into the star schema
+- [x] Phase 5: `clean.py` (21 tests) + `load_star_schema.py`; migration 003; all 9 files loaded and verified
+
+## Pending Milestones (Phase 6)
+
+- [ ] Fetch INR/USD rates from Open Exchange Rates into `fx_rates`
 
 ## Blockers
 
@@ -207,5 +211,5 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 
 ## Next Recommended Action
 
-1. Start Phase 5 (Python Data Processing): explain the plan, then build the loader that validates staged rows and fills the star schema (dimensions, historical facts, daily facts).
+1. Start Phase 6 (Date & Currency): fetch exchange rates into `fx_rates`. User adds an Open Exchange Rates App ID to `.env` (never in chat).
 3. Consider resetting the Supabase database password: it was pasted into the chat once (then update `.env`).
