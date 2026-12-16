@@ -2,7 +2,7 @@
 
 An end-to-end, automated analytics pipeline that ingests daily sales data from email, stores it in a cloud PostgreSQL star schema, calculates supply chain KPIs (OTIF, fill rates), and turns them into business insights using AI.
 
-> **Status:** Phases 1–2 of 10 complete. Next: Phase 3 (PostgreSQL / Supabase Setup). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
+> **Status:** Phases 1–2 of 10 complete. Phase 3 (PostgreSQL / Supabase Setup) in progress. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
 
 ---
 
@@ -115,7 +115,17 @@ python -m src.analytics.profile_raw_data   # writes docs/data_dictionary/profili
 python -m pytest                           # unit tests for the data-quality checks
 ```
 
-Detailed setup for Supabase, n8n and the API will be added as each phase is completed.
+### Set up the database (Supabase)
+
+Create a Supabase project, put its Session pooler details in `.env`, then:
+
+```bash
+python -m src.db_setup.check_connection   # can Python reach the database?
+python -m src.db_setup.apply_schema       # create tables + calendar (one transaction)
+python -m src.db_setup.verify_schema      # prove keys, constraints and flag logic work
+```
+
+Full walkthrough: [phase_03_supabase_setup.md](docs/project_phases/phase_03_supabase_setup.md). Setup for n8n and the FX API will be added in later phases.
 
 ## Project Roadmap
 
@@ -123,7 +133,7 @@ Detailed setup for Supabase, n8n and the API will be added as each phase is comp
 |---|---|---|
 | 1 | Project Initialization | ✅ Complete |
 | 2 | Dataset Exploration & Data Dictionary | ✅ Complete |
-| 3 | PostgreSQL / Supabase Setup | Pending |
+| 3 | PostgreSQL / Supabase Setup | 🟡 In progress |
 | 4 | n8n Automation | Pending |
 | 5 | Python Data Processing | Pending |
 | 6 | Date & Currency Transformation | Pending |

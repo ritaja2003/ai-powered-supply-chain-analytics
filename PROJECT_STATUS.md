@@ -1,6 +1,6 @@
 # Project Status: AI-Powered Supply Chain Analytics Platform
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-16_
 
 > **Resuming work?** Read this file and [README.md](README.md) first, then continue from **Next Recommended Action**.
 
@@ -13,7 +13,7 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 
 ## Current Phase
 
-**Phase 2: Dataset Exploration ✅ complete.** Profiling, data dictionary and star schema design are done. Next: **Phase 3, PostgreSQL / Supabase Setup**.
+**Phase 3: PostgreSQL / Supabase Setup 🟡 in progress.** SQL, setup scripts and offline tests are ready. Waiting for the user to create the Supabase project and fill in `.env`. Guide: `docs/project_phases/phase_03_supabase_setup.md`.
 
 Reference material, kept locally and **not committed** because it is course content: `C:\Users\Admin\Downloads\end-to-end-supply-chain-analytics-project-using-ai-tools-quadratic-n8n\` contains setup PDFs (n8n local host, Supabase, Gmail OAuth), `Supply_Chain_Concepts.pdf`, `SC_Concepts_Example.xlsx`, `Quadratic_Excerises.pdf` and `Required_Prompts.pdf`.
 
@@ -23,7 +23,7 @@ Reference material, kept locally and **not committed** because it is course cont
 |---|---|---|
 | 1 | Project Initialization | ✅ Complete |
 | 2 | Dataset Exploration | ✅ Complete |
-| 3 | PostgreSQL / Supabase Setup | ⚪ Pending |
+| 3 | PostgreSQL / Supabase Setup | 🟡 In progress |
 | 4 | n8n Automation | ⚪ Pending |
 | 5 | Python Data Processing | ⚪ Pending |
 | 6 | Date & Currency Transformation | ⚪ Pending |
@@ -57,15 +57,24 @@ Reference material, kept locally and **not committed** because it is course cont
 - [x] DDL draft: `database/schema/001_star_schema.sql` (not executed yet: no local PostgreSQL; runs in Phase 3)
 - [x] Schema assumptions re-checked on the CSVs (line customer/date = order header, every order has lines, agreed ≥ placement date)
 
+### Phase 3 (in progress)
+- [x] DB connection helper `src/utils/db.py` (settings from `.env`, placeholder detection, password never printed)
+- [x] `002_enable_rls.sql` (blocks Supabase's public API) and `seeds/001_dim_date.sql` (730 days)
+- [x] Setup scripts: `check_connection`, `apply_schema` (one transaction, refuses to overwrite), `verify_schema` (structure + behaviour, test rows rolled back)
+- [x] `tests/test_db_setup.py`: 12 offline tests; 22/22 total pass
+- [x] `psycopg2-binary` 2.9.13 installed (already in requirements.txt)
+- [x] Phase 3 guide: `docs/project_phases/phase_03_supabase_setup.md`
+
 ## Pending Milestones (Phase 3)
 
-- [ ] User creates the Supabase project and stores the DB password locally in `.env` (never in chat)
-- [ ] Run `001_star_schema.sql` and verify tables, keys and constraints
-- [ ] Populate `dim_date`
+- [ ] User creates the Supabase project and fills in `.env` (password never in chat)
+- [ ] `python -m src.db_setup.check_connection` succeeds
+- [ ] `python -m src.db_setup.apply_schema` creates the schema and fills `dim_date`
+- [ ] `python -m src.db_setup.verify_schema` reports all checks passed
 
 ## Blockers
 
-- None.
+- Waiting for the user to create the Supabase project and fill in `.env` (only the user can do this).
 
 ## Files Created / Modified
 
@@ -89,16 +98,22 @@ Reference material, kept locally and **not committed** because it is course cont
 | `docs/data_dictionary/profiling_findings.md` | Interpretation, design implications, decisions |
 | `docs/data_dictionary/data_dictionary.md` | Every source and target column, with types and rules |
 | `docs/data_dictionary/star_schema.md` | ER diagram, grain, design decisions, constraints |
-| `database/schema/001_star_schema.sql` | DDL for the star schema (draft, run in Phase 3) |
+| `database/schema/001_star_schema.sql` | DDL for the star schema |
+| `database/schema/002_enable_rls.sql` | Row-level security on every table |
+| `database/seeds/001_dim_date.sql` | Calendar rows 2025-01-01 → 2026-12-31 |
+| `src/utils/db.py` | Connection settings and engine |
+| `src/db_setup/` | `check_connection`, `apply_schema`, `verify_schema`, `sql_files` |
+| `tests/test_db_setup.py` | Offline tests for the DB setup code |
+| `docs/project_phases/phase_03_supabase_setup.md` | Phase 3 guide and steps |
 
 ## Component Status
 
 | Component | Status |
 |---|---|
 | GitHub repository | ✅ Connected and pushed |
-| Database (Supabase) | Schema designed (DDL draft); project not created |
+| Database (Supabase) | Schema SQL and setup scripts ready; project not created yet |
 | n8n workflow | Not created |
-| Python implementation | Data-quality module and profiler done. 10/10 tests pass. |
+| Python implementation | Data-quality module, profiler and DB setup scripts done. 22/22 tests pass. |
 | KPI validation | Not started |
 | Quadratic AI | Not connected |
 
@@ -112,6 +127,7 @@ Reference material, kept locally and **not committed** because it is course cont
 | `04cb5f6` | data: commit raw source CSVs for reproducibility |
 | `c03bb8b` | feat: add data-quality checks and raw data profiler |
 | `e84584f` | docs: add data dictionary and star schema design; complete Phase 2 |
+| `c0f62d7` | docs: record Phase 2 commits in PROJECT_STATUS |
 
 Workflow: every commit is pushed to GitHub straight away (user's standing instruction, 2026-12-16).
 
@@ -134,9 +150,12 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 | 2026-12-15 | Profiling checks live in `src/utils/data_quality.py`, separate from the runner script | Phase 4/5 will reuse the same checks to validate each incoming file |
 | 2026-12-15 | F4: delivery flags recalculated from dates and quantities (generated columns in `fact_order_lines`); supplied flags kept as `src_*` | Dates and quantities are the evidence; the rule gives identical results on all historical lines |
 | 2026-12-15 | Natural source IDs as primary keys, no surrogate keys | IDs are unique and stable; no attribute history in the data (D4) |
+| 2026-12-16 | Connect through Supabase's Session pooler | The direct connection host needs IPv6; the pooler works on IPv4 networks |
+| 2026-12-16 | RLS on every table with no policies | Supabase exposes `public` tables via its REST API; RLS blocks that, while the `postgres` user (pipeline) bypasses it |
+| 2026-12-16 | Schema applied by a Python script in one transaction, not pasted into the SQL editor | Reproducible, all-or-nothing, refuses to overwrite existing tables |
 | 2026-12-15 | Raw dataset CSVs are committed (user choice; replaces the earlier ignore-by-default rule) | Lets anyone reproduce the project from a clone. Small (~2.4 MB). Course credited in `data/README.md`. `data/raw/** -text` keeps the bytes unchanged. Processed outputs stay ignored. |
 
 ## Next Recommended Action
 
-1. Commit the Phase 2 work.
-2. Start Phase 3: the user creates a Supabase project (credentials stay in Supabase and the local `.env`), then we run and verify `database/schema/001_star_schema.sql`.
+1. User: create the Supabase project and fill in `.env` (steps 1–2 of the Phase 3 guide).
+2. Run `check_connection`, then `apply_schema`, then `verify_schema`, and record the real results here.
