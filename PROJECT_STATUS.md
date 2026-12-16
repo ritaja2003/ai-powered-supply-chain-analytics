@@ -82,7 +82,8 @@ Reference material, kept locally and **not committed** because it is course cont
 
 ## Pending Milestones (Phase 4)
 
-- [ ] n8n installed (`npm install -g n8n`) and started at http://localhost:5678
+- [x] n8n 2.50.14 installed (`npm install -g n8n`, 13 min) and started at http://localhost:5678
+- [ ] User creates the local n8n owner account
 - [ ] User: Gmail OAuth credential (Google Cloud) and Postgres credential in n8n
 - [ ] Build the 4-node workflow, send the test emails, verify staging counts (226/128 India, 109/57 USA) and duplicate handling
 - [ ] Export the workflow to `n8n/workflows/daily_orders_ingest.json`
@@ -132,7 +133,7 @@ Reference material, kept locally and **not committed** because it is course cont
 |---|---|
 | GitHub repository | ✅ Connected and pushed |
 | Database (Supabase) | ✅ Live: 10 tables + `schema_migrations`, RLS on, `dim_date` loaded, `stage_file()` installed, verified 42/42. Data tables still empty. |
-| n8n workflow | Designed; Node 24 installed; n8n install in progress |
+| n8n workflow | n8n 2.50.14 running locally; workflow not built yet |
 | Python implementation | Data-quality module, profiler, DB setup and migration scripts done. 26/26 tests pass. |
 | KPI validation | Not started |
 | Quadratic AI | Not connected |
@@ -159,6 +160,9 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 - **Data:** India daily file: `On Time` flag contradicts the dates on 93/226 lines (finding F4). Handled: flags are recalculated.
 - **Data:** daily files contain actual delivery dates after the file date. The data is simulated (finding F5).
 - The Supabase database password was pasted into the chat on 2026-12-16. The user chose to keep it; resetting it is recommended (Project Settings → Database), followed by updating `.env`.
+- **n8n via npm is a maintenance line:** at startup n8n 2.50.14 reports that the npm package is deprecated since v3 and the 2.x line only gets security fixes; n8n recommends Docker. It works for this project. Moving to Docker later only needs a workflow export/import.
+- npm 11 skipped install scripts for 13 n8n dependencies (e.g. `sqlite3`, `isolated-vm`). n8n still started and its SQLite database works. Revisit only if a node fails.
+- n8n's Python task runner is unavailable (no virtual environment). Not needed: the Code node uses JavaScript.
 - GitHub CLI (`gh`) is not installed. It isn't needed for now, because Git pushes over HTTPS with saved credentials.
 - Git's credential helper is set to `store`, which saves your GitHub credential as plain text in your user profile. Switching to Git Credential Manager is recommended (see Phase 1 notes).
 
@@ -186,6 +190,6 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 
 ## Next Recommended Action
 
-1. Finish installing n8n, start it, and open http://localhost:5678.
+1. User: create the n8n owner account at http://localhost:5678 (n8n is running in the "n8n install" terminal tab).
 2. User: Gmail and Postgres credentials in n8n (steps 2–4 of the Phase 4 guide); then build and test the workflow.
 3. Consider resetting the Supabase database password: it was pasted into the chat once (then update `.env`).

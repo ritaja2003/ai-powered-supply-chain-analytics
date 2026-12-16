@@ -109,7 +109,7 @@ In n8n: **⋯ → Download**. Save it as `n8n/workflows/daily_orders_ingest.json
 - [x] Node.js upgraded 20.11.1 → 24.22.3 (winget, official package)
 - [x] Migrations 001–002 applied to Supabase; `verify_schema` 42/42 (incl. `stage_file` with a real file, rolled back)
 - [x] Code node parser written and checked (4/4 daily files identical to Python `csv`)
-- [ ] n8n installed and started
+- [x] n8n 2.50.14 installed and started (npm 11 skipped some install scripts; n8n still runs. The npm package is a 2.x security-fix line, and n8n recommends Docker for v3.)
 - [ ] Gmail + Postgres credentials in n8n (user)
 - [ ] Workflow built, test emails processed, counts verified
 - [ ] Workflow exported to `n8n/workflows/`
