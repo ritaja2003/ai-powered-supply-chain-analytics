@@ -16,21 +16,25 @@ test data is left behind:
   - a line with order_qty = 0 is rejected by a CHECK constraint
   - a line for an unknown product is rejected by a foreign key
 
+Also calls stage_file() (Phase 4) with a real daily CSV, then rolls back.
+
 Exit code 0 = all checks pass, 1 = at least one failed.
 """
 
 from __future__ import annotations
 
+import csv
+import json
 import logging
 import sys
 from datetime import date
 
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from src.db_setup.sql_files import expected_tables
-from src.utils.db import ConfigError, get_engine, load_settings
+from src.utils.db import PROJECT_ROOT, ConfigError, get_engine, load_settings
 
 log = logging.getLogger("verify_schema")
 
@@ -196,6 +200,45 @@ def check_behaviour(conn: Connection, r: Results) -> None:
         log.info("Test rows rolled back.")
 
 
+def check_stage_file(conn: Connection, r: Results) -> None:
+    """Call stage_file() exactly as n8n will, with a real daily CSV. Always rolled back."""
+    path = PROJECT_ROOT / "data" / "raw" / "india" / "fact_order_line_india_2025-05-17.csv"
+    with path.open(newline="", encoding="utf-8-sig") as fh:
+        rows = list(csv.DictReader(fh))  # keys are the raw headers, e.g. "On Time In Full"
+    payload = json.dumps(rows)
+    call = text("SELECT status, rows_staged, kind, market FROM stage_file(:f, CAST(:rows AS jsonb), 'verify')")
+
+    trans = conn.begin()
+    try:
+        first = conn.execute(call, {"f": path.name, "rows": payload}).one()
+        r.check(tuple(first) == ("staged", len(rows), "order_lines", "India"),
+                f"stage_file stages a real file ({len(rows)} India order lines)", f"got {tuple(first)}")
+
+        staged = conn.execute(text(
+            "SELECT COUNT(*), COUNT(on_time_in_full), MIN(order_placement_date) "
+            "FROM stg_order_lines WHERE source_file = :f"), {"f": path.name}).one()
+        r.check(tuple(staged) == (len(rows), len(rows), "17-05-2025"),
+                "staged rows keep raw text and map 'On Time In Full' -> on_time_in_full", f"got {tuple(staged)}")
+
+        again = conn.execute(call, {"f": path.name, "rows": payload}).one()
+        total = conn.execute(text("SELECT COUNT(*) FROM stg_order_lines WHERE source_file = :f"),
+                             {"f": path.name}).scalar()
+        r.check(again[0] == "duplicate" and total == len(rows),
+                "sending the same file again is a no-op ('duplicate')", f"got {again[0]}, {total} rows")
+
+        sp = conn.begin_nested()
+        try:
+            conn.execute(call, {"f": "invoice.csv", "rows": payload})
+            sp.rollback()
+            r.check(False, "unrecognised file name is rejected", "(it was accepted)")
+        except DBAPIError:
+            sp.rollback()
+            r.check(True, "unrecognised file name is rejected")
+    finally:
+        trans.rollback()
+        log.info("stage_file test rolled back.")
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
@@ -210,6 +253,7 @@ def main() -> int:
             check_structure(conn, r)
             conn.rollback()  # end the implicit read transaction before the test transaction
             check_behaviour(conn, r)
+            check_stage_file(conn, r)
     except Exception as exc:
         log.error("Verification stopped: %s", exc)
         return 1

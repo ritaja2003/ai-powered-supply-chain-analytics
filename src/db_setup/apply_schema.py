@@ -21,7 +21,7 @@ import sys
 import psycopg2
 from sqlalchemy import text
 
-from src.db_setup.sql_files import PROJECT_ROOT, expected_tables, ordered_sql_files
+from src.db_setup.sql_files import PROJECT_ROOT, baseline_tables, ordered_sql_files
 from src.utils.db import ConfigError, get_engine, load_settings
 
 log = logging.getLogger("apply_schema")
@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     files = ordered_sql_files()
-    tables = expected_tables()
+    tables = baseline_tables()
     log.info("SQL files to run, in order:")
     for f in files:
         log.info("  %s", f.relative_to(PROJECT_ROOT).as_posix())
@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         engine.dispose()
 
-    log.info("Done: schema created and seeds loaded. Next: python -m src.db_setup.verify_schema")
+    log.info("Done: schema created and seeds loaded. Next: python -m src.db_setup.migrate")
     return 0
 
 

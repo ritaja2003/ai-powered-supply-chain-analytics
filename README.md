@@ -2,7 +2,7 @@
 
 An end-to-end, automated analytics pipeline that ingests daily sales data from email, stores it in a cloud PostgreSQL star schema, calculates supply chain KPIs (OTIF, fill rates), and turns them into business insights using AI.
 
-> **Status:** Phases 1–3 of 10 complete. Next: Phase 4 (n8n Automation). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
+> **Status:** Phases 1–3 of 10 complete. Phase 4 (n8n Automation) in progress. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
 
 ---
 
@@ -122,10 +122,13 @@ Create a Supabase project, put its Session pooler details in `.env`, then:
 ```bash
 python -m src.db_setup.check_connection   # can Python reach the database?
 python -m src.db_setup.apply_schema       # create tables + calendar (one transaction)
+python -m src.db_setup.migrate            # apply later changes (staging tables, stage_file)
 python -m src.db_setup.verify_schema      # prove keys, constraints and flag logic work
 ```
 
-Full walkthrough: [phase_03_supabase_setup.md](docs/project_phases/phase_03_supabase_setup.md). Setup for n8n and the FX API will be added in later phases.
+Full walkthrough: [phase_03_supabase_setup.md](docs/project_phases/phase_03_supabase_setup.md). ### Automate ingestion (n8n)
+
+Requires Node.js 24+. Install with `npm install -g n8n`, start with `n8n start`, then follow [phase_04_n8n_automation.md](docs/project_phases/phase_04_n8n_automation.md). Setup for the FX API will be added in Phase 6.
 
 ## Project Roadmap
 
@@ -134,7 +137,7 @@ Full walkthrough: [phase_03_supabase_setup.md](docs/project_phases/phase_03_supa
 | 1 | Project Initialization | ✅ Complete |
 | 2 | Dataset Exploration & Data Dictionary | ✅ Complete |
 | 3 | PostgreSQL / Supabase Setup | ✅ Complete |
-| 4 | n8n Automation | Pending |
+| 4 | n8n Automation | 🟡 In progress |
 | 5 | Python Data Processing | Pending |
 | 6 | Date & Currency Transformation | Pending |
 | 7 | Supply Chain KPI Development | Pending |

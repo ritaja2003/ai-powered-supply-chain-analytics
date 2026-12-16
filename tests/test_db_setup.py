@@ -4,13 +4,15 @@ from pathlib import Path
 
 import pytest
 
+from src.db_setup.migrate import checksum, plan
 from src.db_setup.sql_files import (
-    SCHEMA_DIR,
     SEEDS_DIR,
+    baseline_tables,
     expected_tables,
+    migration_files,
     ordered_sql_files,
+    rls_tables,
     tables_created,
-    tables_with_rls,
 )
 from src.db_setup.verify_schema import EXPECTED_FKS
 from src.utils.db import ConfigError, build_url, load_settings
@@ -75,16 +77,56 @@ def test_tables_created_parses_ddl():
     assert tables_created(sql) == ["a", "b_c"]
 
 
-def test_expected_tables_match_the_design():
-    assert sorted(expected_tables()) == sorted([
-        "dim_date", "dim_customers", "dim_products", "dim_target_orders",
-        "fact_orders_aggregate", "fact_order_lines", "fx_rates", "etl_file_loads",
-    ])
+BASELINE = [
+    "dim_date", "dim_customers", "dim_products", "dim_target_orders",
+    "fact_orders_aggregate", "fact_order_lines", "fx_rates", "etl_file_loads",
+]
+
+
+def test_baseline_tables_match_the_design():
+    assert sorted(baseline_tables()) == sorted(BASELINE)
+
+
+def test_migrations_add_the_staging_tables():
+    assert sorted(expected_tables()) == sorted(BASELINE + ["stg_order_lines", "stg_orders_aggregate"])
 
 
 def test_every_table_has_rls_enabled():
-    rls = tables_with_rls((SCHEMA_DIR / "002_enable_rls.sql").read_text(encoding="utf-8"))
-    assert sorted(rls) == sorted(expected_tables())
+    assert sorted(rls_tables()) == sorted(expected_tables())
+
+
+def test_staging_columns_cover_every_csv_header():
+    # Every header of the daily CSVs must have a staging column (snake_case).
+    sql = migration_files()[0].read_text(encoding="utf-8")
+    line_headers = ["order_id", "order_placement_date", "customer_id", "product_id", "order_qty",
+                    "agreed_delivery_date", "actual_delivery_date", "delivery_qty",
+                    "in_full", "on_time", "on_time_in_full"]
+    agg_headers = ["order_id", "customer_id", "order_placement_date", "on_time", "in_full", "otif"]
+    lines_ddl = sql.split("CREATE TABLE stg_order_lines")[1].split(");")[0]
+    agg_ddl = sql.split("CREATE TABLE stg_orders_aggregate")[1].split(");")[0]
+    for h in line_headers:
+        assert f"    {h} " in lines_ddl, h
+    for h in agg_headers:
+        assert f"    {h} " in agg_ddl, h
+
+
+# ── migrations ────────────────────────────────────────────────────────
+
+def test_checksum_ignores_line_ending_style(tmp_path):
+    lf, crlf = tmp_path / "lf.sql", tmp_path / "crlf.sql"
+    lf.write_bytes(b"SELECT 1;\nSELECT 2;\n")
+    crlf.write_bytes(b"SELECT 1;\r\nSELECT 2;\r\n")
+    assert checksum(lf) == checksum(crlf)
+
+
+def test_plan_finds_pending_and_edited_migrations(tmp_path):
+    a, b, c = (tmp_path / n for n in ("001_a.sql", "002_b.sql", "003_c.sql"))
+    for f in (a, b, c):
+        f.write_text(f"-- {f.name}", encoding="utf-8")
+    applied = {"001_a.sql": checksum(a), "002_b.sql": "0" * 64}  # 002 was edited after applying
+    pending, changed = plan([a, b, c], applied)
+    assert [f.name for f in pending] == ["003_c.sql"]
+    assert changed == ["002_b.sql"]
 
 
 def test_dimensions_are_created_before_the_tables_that_reference_them():

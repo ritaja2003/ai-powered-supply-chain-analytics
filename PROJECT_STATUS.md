@@ -13,7 +13,7 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 
 ## Current Phase
 
-**Phase 3: PostgreSQL / Supabase Setup ✅ complete.** The star schema is live in Supabase and passed all 32 verification checks. Next: **Phase 4, n8n Automation**.
+**Phase 4: n8n Automation 🟡 in progress.** Staging tables and the `stage_file()` function are live in Supabase (verified). Next: start n8n, then the user sets up the Gmail and Postgres credentials and sends the test emails. Guide: `docs/project_phases/phase_04_n8n_automation.md`.
 
 Reference material, kept locally and **not committed** because it is course content: `C:\Users\Admin\Downloads\end-to-end-supply-chain-analytics-project-using-ai-tools-quadratic-n8n\` contains setup PDFs (n8n local host, Supabase, Gmail OAuth), `Supply_Chain_Concepts.pdf`, `SC_Concepts_Example.xlsx`, `Quadratic_Excerises.pdf` and `Required_Prompts.pdf`.
 
@@ -24,7 +24,7 @@ Reference material, kept locally and **not committed** because it is course cont
 | 1 | Project Initialization | ✅ Complete |
 | 2 | Dataset Exploration | ✅ Complete |
 | 3 | PostgreSQL / Supabase Setup | ✅ Complete |
-| 4 | n8n Automation | ⚪ Pending |
+| 4 | n8n Automation | 🟡 In progress |
 | 5 | Python Data Processing | ⚪ Pending |
 | 6 | Date & Currency Transformation | ⚪ Pending |
 | 7 | Supply Chain KPI Development | ⚪ Pending |
@@ -70,10 +70,22 @@ Reference material, kept locally and **not committed** because it is course cont
 - [x] `apply_schema`: 8 tables, RLS and 730 `dim_date` rows created in one transaction
 - [x] `verify_schema`: 32/32 checks passed (tables, PKs, RLS, 8 FKs, generated flags, calendar, F4 flag logic, CHECK and FK rejections); test rows rolled back and confirmed gone
 
+### Phase 4 (in progress)
+- [x] Design: n8n stages raw rows, Python cleans (Phase 5); all load logic in the SQL function `stage_file()`
+- [x] Node.js upgraded 20.11.1 → 24.22.3 (n8n needs Node ≥ 24; user chose this over Docker / n8n Cloud)
+- [x] Migration runner `src/db_setup/migrate.py` (one transaction per file, `schema_migrations` with checksums)
+- [x] Migration 001: `stg_order_lines`, `stg_orders_aggregate` (TEXT, RLS), `etl_file_loads` statuses `staged`/`rejected` + `gmail_message_id`
+- [x] Migration 002: `stage_file()` (file-type detection, duplicate check, header renaming, insert; one transaction)
+- [x] Both migrations applied to Supabase; re-run is a no-op; `verify_schema` 42/42 (incl. staging a real India file, duplicate, bad name; rolled back, 0 rows left)
+- [x] n8n Code node parser `n8n/code/parse_csv_attachments.js`: output identical to Python `csv` on all 4 daily files
+- [x] 26/26 offline tests pass
+
 ## Pending Milestones (Phase 4)
 
-- [ ] Plan the n8n workflow (Gmail trigger → attachment → validation → load)
-- [ ] Load the historical CSVs into the star schema
+- [ ] n8n installed (`npm install -g n8n`) and started at http://localhost:5678
+- [ ] User: Gmail OAuth credential (Google Cloud) and Postgres credential in n8n
+- [ ] Build the 4-node workflow, send the test emails, verify staging counts (226/128 India, 109/57 USA) and duplicate handling
+- [ ] Export the workflow to `n8n/workflows/daily_orders_ingest.json`
 
 ## Blockers
 
@@ -108,15 +120,20 @@ Reference material, kept locally and **not committed** because it is course cont
 | `src/db_setup/` | `check_connection`, `apply_schema`, `verify_schema`, `sql_files` |
 | `tests/test_db_setup.py` | Offline tests for the DB setup code |
 | `docs/project_phases/phase_03_supabase_setup.md` | Phase 3 guide and steps |
+| `database/migrations/001_staging_tables.sql` | Staging tables and `etl_file_loads` status changes |
+| `database/migrations/002_stage_file_function.sql` | `stage_file()` entry point for n8n |
+| `src/db_setup/migrate.py` | Applies pending migrations |
+| `n8n/code/parse_csv_attachments.js` | n8n Code node: CSV attachments → JSON rows |
+| `docs/project_phases/phase_04_n8n_automation.md` | Phase 4 guide and steps |
 
 ## Component Status
 
 | Component | Status |
 |---|---|
 | GitHub repository | ✅ Connected and pushed |
-| Database (Supabase) | ✅ Live: 8 tables, RLS on, `dim_date` loaded, verified 32/32. Fact and dimension tables still empty. |
-| n8n workflow | Not created |
-| Python implementation | Data-quality module, profiler and DB setup scripts done. 22/22 tests pass. |
+| Database (Supabase) | ✅ Live: 10 tables + `schema_migrations`, RLS on, `dim_date` loaded, `stage_file()` installed, verified 42/42. Data tables still empty. |
+| n8n workflow | Designed; Node 24 installed; n8n install in progress |
+| Python implementation | Data-quality module, profiler, DB setup and migration scripts done. 26/26 tests pass. |
 | KPI validation | Not started |
 | Quadratic AI | Not connected |
 
@@ -133,6 +150,7 @@ Reference material, kept locally and **not committed** because it is course cont
 | `c0f62d7` | docs: record Phase 2 commits in PROJECT_STATUS |
 | `749c450` | feat: add Supabase setup scripts, RLS and dim_date seed (Phase 3) |
 | `17d4dbf` | docs: record Supabase project region and creation settings |
+| `14dc83d` | docs: Phase 3 complete - schema live in Supabase, 32/32 checks pass |
 
 Workflow: every commit is pushed to GitHub straight away (user's standing instruction, 2026-12-16).
 
@@ -156,6 +174,10 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 | 2026-12-15 | Profiling checks live in `src/utils/data_quality.py`, separate from the runner script | Phase 4/5 will reuse the same checks to validate each incoming file |
 | 2026-12-15 | F4: delivery flags recalculated from dates and quantities (generated columns in `fact_order_lines`); supplied flags kept as `src_*` | Dates and quantities are the evidence; the rule gives identical results on all historical lines |
 | 2026-12-15 | Natural source IDs as primary keys, no surrogate keys | IDs are unique and stable; no attribute history in the data (D4) |
+| 2026-12-16 | n8n only stages raw rows; Python validates and loads (Phase 5) | Validation rules stay in one tested place; raw files are kept for re-processing |
+| 2026-12-16 | Load logic in SQL function `stage_file()`, not in n8n nodes | One transaction per file, idempotent by file name, version controlled, testable from Python |
+| 2026-12-16 | Schema changes after the baseline go through numbered migrations | The database is live; each change applies once and is recorded with a checksum |
+| 2026-12-16 | Run n8n locally on Node.js 24 (user's choice) | Latest n8n requires Node ≥ 24; alternatives were Docker or n8n Cloud |
 | 2026-12-16 | Supabase project `supply-chain-analytics` created in Tokyo (`ap-northeast-1`), Postgres (not OrioleDB), Data API off, auto-RLS on | Region default was kept; Mumbai was recommended but only affects latency, not code. Batch loads and reports don't need low latency. |
 | 2026-12-16 | Connect through Supabase's Session pooler | The direct connection host needs IPv6; the pooler works on IPv4 networks |
 | 2026-12-16 | RLS on every table with no policies | Supabase exposes `public` tables via its REST API; RLS blocks that, while the `postgres` user (pipeline) bypasses it |
@@ -164,5 +186,6 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 
 ## Next Recommended Action
 
-1. Start Phase 4 (n8n Automation): explain the workflow design, then set up n8n.
-2. Consider resetting the Supabase database password: it was pasted into the chat once (then update `.env`).
+1. Finish installing n8n, start it, and open http://localhost:5678.
+2. User: Gmail and Postgres credentials in n8n (steps 2–4 of the Phase 4 guide); then build and test the workflow.
+3. Consider resetting the Supabase database password: it was pasted into the chat once (then update `.env`).
