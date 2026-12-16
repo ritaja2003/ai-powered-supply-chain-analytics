@@ -70,16 +70,16 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Project Initialization | ✅ Complete |
-| 2 | Dataset Exploration & Data Dictionary | ✅ Complete |
-| 3 | PostgreSQL / Supabase Setup | ✅ Complete |
-| 4 | n8n Automation | ✅ Complete |
-| 5 | Python Data Processing | ✅ Complete |
-| 6 | Date & Currency | ✅ Complete |
-| 7 | Supply Chain KPI Development | ✅ Complete |
-| 8 | Quadratic AI Analysis | ✅ Complete |
-| 9 | Business Insights | ✅ Complete |
-| 10 | Final Documentation | ✅ Complete |
+| 1 | [Project Initialization](#phase-1-project-initialization-) | ✅ Complete |
+| 2 | [Dataset Exploration & Data Dictionary](#phase-2-dataset-exploration--data-dictionary-) | ✅ Complete |
+| 3 | [PostgreSQL / Supabase Setup](#phase-3-postgresql--supabase-setup-) | ✅ Complete |
+| 4 | [n8n Automation](#phase-4-n8n-automation-) | ✅ Complete |
+| 5 | [Python Data Processing](#phase-5-python-data-processing-) | ✅ Complete |
+| 6 | [Date & Currency](#phase-6-date--currency-) | ✅ Complete |
+| 7 | [Supply Chain KPI Development](#phase-7-supply-chain-kpi-development-) | ✅ Complete |
+| 8 | [Quadratic AI Analysis](#phase-8-quadratic-ai-analysis-) | ✅ Complete |
+| 9 | [Business Insights](#phase-9-business-insights-) | ✅ Complete |
+| 10 | [Final Documentation](#phase-10-final-documentation-) | ✅ Complete |
 
 ### Phase 1: Project Initialization ✅
 
@@ -89,9 +89,9 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 
 | Area | Files / folders |
 |---|---|
-| Root | `README.md`, `PROJECT_STATUS.md`, `requirements.txt`, `.env.example`, `.gitignore`, `.gitattributes`, `pytest.ini` |
-| Docs | `docs/architecture/architecture.md`, `docs/project_phases/phase_01_initialization.md` |
-| Skeleton | `data/`, `database/`, `n8n/`, `notebooks/`, `src/`, `sql/`, `reports/`, `tests/` |
+| Root | [`README.md`](README.md), [`PROJECT_STATUS.md`](PROJECT_STATUS.md), [`requirements.txt`](requirements.txt), [`.env.example`](.env.example), [`.gitignore`](.gitignore), [`.gitattributes`](.gitattributes), [`pytest.ini`](pytest.ini) |
+| Docs | [`docs/architecture/architecture.md`](docs/architecture/architecture.md), [`docs/project_phases/phase_01_initialization.md`](docs/project_phases/phase_01_initialization.md) |
+| Skeleton | [`data/`](data/), [`database/`](database/), [`n8n/`](n8n/), [`notebooks/`](notebooks/), [`src/`](src/), [`reports/`](reports/), [`tests/`](tests/) |
 
 ### Phase 2: Dataset Exploration & Data Dictionary ✅
 
@@ -104,11 +104,11 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 
 | Area | Files / folders |
 |---|---|
-| Data | `data/raw/historical/` (5 CSVs), `data/raw/india/` (2), `data/raw/usa/` (2), `data/README.md` |
-| Code | `src/utils/data_quality.py`, `src/analytics/profile_raw_data.py` |
-| Tests | `tests/test_data_quality.py` |
-| Docs | `docs/data_dictionary/profiling_report.md`, `profiling_findings.md`, `data_dictionary.md`, `star_schema.md` |
-| Database design | `database/schema/001_star_schema.sql` |
+| Data | [`data/raw/historical/`](data/raw/historical/) (5 CSVs), [`data/raw/india/`](data/raw/india/) (2), [`data/raw/usa/`](data/raw/usa/) (2), [`data/README.md`](data/README.md) |
+| Code | [`src/utils/data_quality.py`](src/utils/data_quality.py), [`src/analytics/profile_raw_data.py`](src/analytics/profile_raw_data.py) |
+| Tests | [`tests/test_data_quality.py`](tests/test_data_quality.py) |
+| Docs | [`docs/data_dictionary/profiling_report.md`](docs/data_dictionary/profiling_report.md), [`profiling_findings.md`](docs/data_dictionary/profiling_findings.md), [`data_dictionary.md`](docs/data_dictionary/data_dictionary.md), [`star_schema.md`](docs/data_dictionary/star_schema.md) |
+| Database design | [`database/schema/001_star_schema.sql`](database/schema/001_star_schema.sql) |
 
 ### Phase 3: PostgreSQL / Supabase Setup ✅
 
@@ -118,10 +118,10 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 
 | Area | Files / folders |
 |---|---|
-| SQL | `database/schema/002_enable_rls.sql`, `database/seeds/001_dim_date.sql` |
-| Code | `src/utils/db.py`, `src/db_setup/check_connection.py`, `apply_schema.py`, `verify_schema.py`, `sql_files.py` |
-| Tests | `tests/test_db_setup.py` |
-| Docs | `docs/project_phases/phase_03_supabase_setup.md` |
+| SQL | [`database/schema/002_enable_rls.sql`](database/schema/002_enable_rls.sql), [`database/seeds/001_dim_date.sql`](database/seeds/001_dim_date.sql) |
+| Code | [`src/utils/db.py`](src/utils/db.py), [`src/db_setup/check_connection.py`](src/db_setup/check_connection.py), [`apply_schema.py`](src/db_setup/apply_schema.py), [`verify_schema.py`](src/db_setup/verify_schema.py), [`sql_files.py`](src/db_setup/sql_files.py) |
+| Tests | [`tests/test_db_setup.py`](tests/test_db_setup.py) |
+| Docs | [`docs/project_phases/phase_03_supabase_setup.md`](docs/project_phases/phase_03_supabase_setup.md) |
 
 ### Phase 4: n8n Automation ✅
 
@@ -131,10 +131,10 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 
 | Area | Files / folders |
 |---|---|
-| SQL | `database/migrations/001_staging_tables.sql`, `002_stage_file_function.sql` |
-| Code | `src/db_setup/migrate.py` |
-| n8n | `n8n/workflows/daily_orders_ingest.json`, `n8n/code/parse_csv_attachments.js`, `n8n/README.md` |
-| Docs | `docs/project_phases/phase_04_n8n_automation.md` |
+| SQL | [`database/migrations/001_staging_tables.sql`](database/migrations/001_staging_tables.sql), [`002_stage_file_function.sql`](database/migrations/002_stage_file_function.sql) |
+| Code | [`src/db_setup/migrate.py`](src/db_setup/migrate.py) |
+| n8n | [`n8n/workflows/daily_orders_ingest.json`](n8n/workflows/daily_orders_ingest.json), [`n8n/code/parse_csv_attachments.js`](n8n/code/parse_csv_attachments.js), [`n8n/README.md`](n8n/README.md) |
+| Docs | [`docs/project_phases/phase_04_n8n_automation.md`](docs/project_phases/phase_04_n8n_automation.md) |
 
 ### Phase 5: Python Data Processing ✅
 
@@ -148,10 +148,10 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 
 | Area | Files / folders |
 |---|---|
-| SQL | `database/migrations/003_load_log_details.sql` |
-| Code | `src/transformation/clean.py`, `src/ingestion/load_star_schema.py` |
-| Tests | `tests/test_clean.py` (21 tests) |
-| Docs | `docs/project_phases/phase_05_python_processing.md` |
+| SQL | [`database/migrations/003_load_log_details.sql`](database/migrations/003_load_log_details.sql) |
+| Code | [`src/transformation/clean.py`](src/transformation/clean.py), [`src/ingestion/load_star_schema.py`](src/ingestion/load_star_schema.py) |
+| Tests | [`tests/test_clean.py`](tests/test_clean.py) (21 tests) |
+| Docs | [`docs/project_phases/phase_05_python_processing.md`](docs/project_phases/phase_05_python_processing.md) |
 
 ### Phase 6: Date & Currency ✅
 
@@ -161,9 +161,9 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 
 | Area | Files / folders |
 |---|---|
-| Code | `src/ingestion/load_fx_rates.py` |
-| Tests | `tests/test_fx_rates.py` (8 tests) |
-| Docs | `docs/project_phases/phase_06_date_currency.md` |
+| Code | [`src/ingestion/load_fx_rates.py`](src/ingestion/load_fx_rates.py) |
+| Tests | [`tests/test_fx_rates.py`](tests/test_fx_rates.py) (8 tests) |
+| Docs | [`docs/project_phases/phase_06_date_currency.md`](docs/project_phases/phase_06_date_currency.md) |
 
 ### Phase 7: Supply Chain KPI Development ✅
 
@@ -176,11 +176,11 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 
 | Area | Files / folders |
 |---|---|
-| SQL | `database/migrations/004_kpi_views.sql` |
-| Code | `src/analytics/kpis.py`, `src/analytics/validate_kpis.py`, `src/db_setup/verify_schema.py` (test file name) |
-| Tests | `tests/test_kpis.py` (5 tests) |
-| Reports | `reports/kpi_analysis/kpi_summary.md` |
-| Docs | `docs/project_phases/phase_07_kpis.md` |
+| SQL | [`database/migrations/004_kpi_views.sql`](database/migrations/004_kpi_views.sql) |
+| Code | [`src/analytics/kpis.py`](src/analytics/kpis.py), [`src/analytics/validate_kpis.py`](src/analytics/validate_kpis.py), [`src/db_setup/verify_schema.py`](src/db_setup/verify_schema.py) (test file name) |
+| Tests | [`tests/test_kpis.py`](tests/test_kpis.py) (5 tests) |
+| Reports | [`reports/kpi_analysis/kpi_summary.md`](reports/kpi_analysis/kpi_summary.md) |
+| Docs | [`docs/project_phases/phase_07_kpis.md`](docs/project_phases/phase_07_kpis.md) |
 
 ### Phase 8: Quadratic AI Analysis ✅
 
@@ -195,11 +195,11 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 
 | Area | Files / folders |
 |---|---|
-| SQL | `database/migrations/005_quadratic_access.sql` |
-| Code | `src/analytics/quadratic_answer_key.py`, `src/analytics/validate_kpis.py` (text comparison) |
-| Reports | `reports/quadratic/answer_key.md`, `reports/quadratic/validation.md` |
-| Screenshots | `docs/screenshots/quadratic/` (5 images) |
-| Docs | `docs/project_phases/phase_08_quadratic_ai.md` |
+| SQL | [`database/migrations/005_quadratic_access.sql`](database/migrations/005_quadratic_access.sql) |
+| Code | [`src/analytics/quadratic_answer_key.py`](src/analytics/quadratic_answer_key.py), [`src/analytics/validate_kpis.py`](src/analytics/validate_kpis.py) (text comparison) |
+| Reports | [`reports/quadratic/answer_key.md`](reports/quadratic/answer_key.md), [`reports/quadratic/validation.md`](reports/quadratic/validation.md) |
+| Screenshots | [`docs/screenshots/quadratic/`](docs/screenshots/quadratic/) (5 images) |
+| Docs | [`docs/project_phases/phase_08_quadratic_ai.md`](docs/project_phases/phase_08_quadratic_ai.md) |
 
 ### Phase 9: Business Insights ✅
 
@@ -213,8 +213,8 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 
 | Area | Files / folders |
 |---|---|
-| Reports | `reports/business_insights/business_insights.md` |
-| Docs | `docs/project_phases/phase_09_business_insights.md` |
+| Reports | [`reports/business_insights/business_insights.md`](reports/business_insights/business_insights.md) |
+| Docs | [`docs/project_phases/phase_09_business_insights.md`](docs/project_phases/phase_09_business_insights.md) |
 
 ### Phase 10: Final Documentation ✅
 
@@ -224,7 +224,7 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 
 | Area | Files / folders |
 |---|---|
-| Docs | `README.md`, `PROJECT_STATUS.md`, `docs/architecture/architecture.md`, `docs/project_phases/phase_10_final_documentation.md` |
+| Docs | [`README.md`](README.md), [`PROJECT_STATUS.md`](PROJECT_STATUS.md), [`docs/architecture/architecture.md`](docs/architecture/architecture.md), [`docs/project_phases/phase_10_final_documentation.md`](docs/project_phases/phase_10_final_documentation.md) |
 
 ---
 
