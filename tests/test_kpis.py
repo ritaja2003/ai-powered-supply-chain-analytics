@@ -61,3 +61,9 @@ def test_compare_accepts_rounding_and_flags_real_differences():
     assert problems and "otif_pct" in problems[0]
     assert compare(py, py.assign(total_orders=4), ["market"], "t")
     assert "only on one side" in compare(py, py.assign(market="USA"), ["market"], "t")[0]
+
+
+def test_compare_checks_text_columns_exactly():
+    py = pd.DataFrame({"rank": [1], "customer_name": ["Lidl"], "otif_gap_pts": [-45.126]})
+    assert compare(py, py.assign(otif_gap_pts=-45.13), ["rank"], "t") == []
+    assert "customer_name" in compare(py, py.assign(customer_name="Wegmans"), ["rank"], "t")[0]

@@ -31,6 +31,7 @@ log = logging.getLogger("validate_kpis")
 RAW = PROJECT_ROOT / "data" / "raw"
 REPORT = PROJECT_ROOT / "reports" / "kpi_analysis" / "kpi_summary.md"
 PCT_TOLERANCE = 0.0051   # SQL rounds to 2 decimals
+ROUNDED_SUFFIXES = ("_pct", "_pts", "_avg")   # columns SQL rounds; compared within PCT_TOLERANCE
 FACT_FILES = [
     ("historical/fact_aggregate.csv", "historical/fact_order_line.csv"),
     ("india/fact_aggregate_india_2025-05-17.csv", "india/fact_order_line_india_2025-05-17.csv"),
@@ -81,7 +82,7 @@ def python_kpis(lines: pd.DataFrame, orders: pd.DataFrame, view: str, keys: list
 
 
 def compare(py: pd.DataFrame, sql: pd.DataFrame, keys: list[str], name: str) -> list[str]:
-    """Differences between two KPI tables (counts exact, *_pct within rounding)."""
+    """Differences between two KPI tables (counts and amounts exact, *_pct/_pts/_avg within rounding)."""
     if not keys:
         py, sql, keys = py.assign(_k=0), sql.assign(_k=0), ["_k"]
     m = py.merge(sql, on=keys, how="outer", suffixes=("_py", "_sql"), indicator=True)
@@ -91,9 +92,16 @@ def compare(py: pd.DataFrame, sql: pd.DataFrame, keys: list[str], name: str) -> 
         problems.append(f"{name}: {one_side} group(s) only on one side")
         m = m[m["_merge"] == "both"]
     for col in [x for x in py.columns if x not in keys and x in sql.columns]:
+        if m[f"{col}_py"].map(lambda v: isinstance(v, str)).any():   # text: exact match
+            bad = m[f"{col}_py"].astype(str) != m[f"{col}_sql"].astype(str)
+            if bad.any():
+                i = bad.idxmax()
+                problems.append(f"{name}.{col}: {int(bad.sum())} difference(s), e.g. {dict(m.loc[i, keys])} "
+                                f"python={m.loc[i, f'{col}_py']!r} sql={m.loc[i, f'{col}_sql']!r}")
+            continue
         a = pd.to_numeric(m[f"{col}_py"]).astype(float)
         b = pd.to_numeric(m[f"{col}_sql"]).astype(float)
-        tol = PCT_TOLERANCE if col.endswith("_pct") else 0.0
+        tol = PCT_TOLERANCE if col.endswith(ROUNDED_SUFFIXES) else 0.0
         bad = ((a - b).abs() > tol) | (a.isna() != b.isna())
         if bad.any():
             i = bad.idxmax()
