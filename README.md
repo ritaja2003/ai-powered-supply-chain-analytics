@@ -22,14 +22,14 @@ Management wants an automated solution that measures delivery reliability with i
 Gmail (daily sales emails with CSV attachments)
    │
    ▼
-n8n workflow ── extracts aggregate + order-line CSVs (India & USA)
-   │            validates, standardizes dates, de-duplicates
+n8n workflow ── finds new emails, parses aggregate + order-line CSVs (India & USA),
+   │            stages raw rows via stage_file(), labels the email "processed"
    ▼
-PostgreSQL on Supabase ── star schema (fact + dimension tables)
+PostgreSQL on Supabase ── staging tables (raw text) + star schema (fact + dimension tables)
    │
    ▼
-Python / Pandas ── cleaning, joins, date dimension, USD→INR conversion
-   │                (Open Exchange Rates API)
+Python / Pandas ── validation, cleaning, star-schema load, flag recalculation,
+   │                USD→INR rates (Open Exchange Rates API)
    ▼
 KPI layer (SQL + Python) ── Line Fill Rate, Volume Fill Rate, OT%, IF%, OTIF%
    │
@@ -54,13 +54,126 @@ Full details: [docs/architecture/architecture.md](docs/architecture/architecture
 | AI analysis | Quadratic AI | AI-assisted spreadsheet analysis |
 | Version control | Git, GitHub | Source control and project management |
 
+---
+
+## Build Journey: Phase by Phase
+
+Detailed guides live in [docs/project_phases/](docs/project_phases/).
+
+| # | Phase | Status |
+|---|---|---|
+| 1 | Project Initialization | ✅ Complete |
+| 2 | Dataset Exploration & Data Dictionary | ✅ Complete |
+| 3 | PostgreSQL / Supabase Setup | ✅ Complete |
+| 4 | n8n Automation | ✅ Complete |
+| 5 | Python Data Processing | ✅ Complete |
+| 6 | Date & Currency | ✅ Complete |
+| 7 | Supply Chain KPI Development | ⬜ Next |
+| 8 | Quadratic AI Analysis | ⬜ Pending |
+| 9 | Business Insights | ⬜ Pending |
+| 10 | Final Documentation | ⬜ Pending |
+
+### Phase 1: Project Initialization ✅
+
+**What we did:** created the repository, folder structure, Python dependencies, environment-variable template and Git rules that keep secrets out of GitHub.
+
+**Result:** a clean, documented skeleton on GitHub; `.env` is git-ignored from the first commit.
+
+| Area | Files / folders |
+|---|---|
+| Root | `README.md`, `PROJECT_STATUS.md`, `requirements.txt`, `.env.example`, `.gitignore`, `.gitattributes`, `pytest.ini` |
+| Docs | `docs/architecture/architecture.md`, `docs/project_phases/phase_01_initialization.md` |
+| Skeleton | `data/`, `database/`, `n8n/`, `notebooks/`, `src/`, `sql/`, `reports/`, `tests/` |
+
+### Phase 2: Dataset Exploration & Data Dictionary ✅
+
+**What we did:** committed the 9 source CSVs, wrote reusable data-quality checks and a profiler, recorded every finding, and designed the star schema from the real columns (no invented fields).
+
+**Result:**
+- Historical data: 13,467 orders and 24,195 order lines (2025-03-01 → 2025-05-16).
+- Daily files for 2025-05-17: India 128 orders / 226 lines, USA 57 orders / 109 lines.
+- 7 findings (F1–F7). The key one, **F4**: India's supplied `On Time` flag contradicts the dates on 93 lines, so flags are recalculated from dates and quantities.
+
+| Area | Files / folders |
+|---|---|
+| Data | `data/raw/historical/` (5 CSVs), `data/raw/india/` (2), `data/raw/usa/` (2), `data/README.md` |
+| Code | `src/utils/data_quality.py`, `src/analytics/profile_raw_data.py` |
+| Tests | `tests/test_data_quality.py` |
+| Docs | `docs/data_dictionary/profiling_report.md`, `profiling_findings.md`, `data_dictionary.md`, `star_schema.md` |
+| Database design | `database/schema/001_star_schema.sql` |
+
+### Phase 3: PostgreSQL / Supabase Setup ✅
+
+**What we did:** created the Supabase project (Tokyo region, Session pooler for IPv4), wrote scripts to connect, create the schema, seed the calendar and verify it. Row Level Security is on for every table, so the public Data API cannot read the data.
+
+**Result:** 8 tables and a 730-day `dim_date` live in Supabase; `verify_schema` passes 32/32 checks (keys, constraints, generated flag columns).
+
+| Area | Files / folders |
+|---|---|
+| SQL | `database/schema/002_enable_rls.sql`, `database/seeds/001_dim_date.sql` |
+| Code | `src/utils/db.py`, `src/db_setup/check_connection.py`, `apply_schema.py`, `verify_schema.py`, `sql_files.py` |
+| Tests | `tests/test_db_setup.py` |
+| Docs | `docs/project_phases/phase_03_supabase_setup.md` |
+
+### Phase 4: n8n Automation ✅
+
+**What we did:** built the n8n workflow **Gmail Trigger → Parse CSV attachments → Stage file → Label processed**. A PostgreSQL function `stage_file()` detects market and file type from the file name, stores raw rows as text, and refuses files it has already seen. A migration runner tracks database changes.
+
+**Result:** the India and USA test emails were staged automatically: 226 + 128 and 109 + 57 rows, identical to the source files, cell by cell. `verify_schema` now passes 42/42.
+
+| Area | Files / folders |
+|---|---|
+| SQL | `database/migrations/001_staging_tables.sql`, `002_stage_file_function.sql` |
+| Code | `src/db_setup/migrate.py` |
+| n8n | `n8n/workflows/daily_orders_ingest.json`, `n8n/code/parse_csv_attachments.js`, `n8n/README.md` |
+| Docs | `docs/project_phases/phase_04_n8n_automation.md` |
+
+### Phase 5: Python Data Processing ✅
+
+**What we did:** wrote validation and cleaning functions that work on both the historical CSVs and the n8n staging rows, and a loader that fills the star schema batch by batch (all-or-nothing). Bad batches are marked `rejected` with reasons. Delivery flags are computed by PostgreSQL and by Python, and the load stops if they disagree. Order flags roll up from their lines.
+
+**Result:**
+- 13,652 orders and 24,530 lines loaded; counts and quantity totals identical to the source CSVs.
+- 0 orders without lines, 0 disagreements between the Python and database flags.
+- F4 handled: 93 India lines (71 orders) recalculated, with the supplied flags kept for comparison.
+- Re-running the loader adds nothing.
+
+| Area | Files / folders |
+|---|---|
+| SQL | `database/migrations/003_load_log_details.sql` |
+| Code | `src/transformation/clean.py`, `src/ingestion/load_star_schema.py` |
+| Tests | `tests/test_clean.py` (21 tests) |
+| Docs | `docs/project_phases/phase_05_python_processing.md` |
+
+### Phase 6: Date & Currency ✅
+
+**What we did:** used the calendar table from Phase 3 and fetched one USD→INR rate per order date from the Open Exchange Rates API. The App ID stays in `.env` and is sent in a request header, never in URLs or logs.
+
+**Result:** 78 daily rates (2025-03-01 → 2025-05-17), 0 order dates without a rate, 1 USD = 84.22–87.47 INR. A second run fetches nothing.
+
+| Area | Files / folders |
+|---|---|
+| Code | `src/ingestion/load_fx_rates.py` |
+| Tests | `tests/test_fx_rates.py` (8 tests) |
+| Docs | `docs/project_phases/phase_06_date_currency.md` |
+
+### Phase 7: Supply Chain KPI Development ⬜ Next
+
+Planned: Line Fill Rate and Volume Fill Rate (line level), On-Time %, In-Full % and OTIF % (order level), implemented as SQL views and in Python and cross-validated. Breakdowns by customer, product, market and week, compared with customer targets. Planned folders: `sql/kpis/`, `src/analytics/`, `tests/`.
+
+### Phases 8–10 ⬜ Pending
+
+Quadratic AI analysis (validated against SQL/Python), business insights in `reports/`, and final documentation.
+
+---
+
 ## Data Model
 
 Star schema designed from the profiled CSVs. See [star_schema.md](docs/data_dictionary/star_schema.md) (ER diagram and design decisions), [data_dictionary.md](docs/data_dictionary/data_dictionary.md) (every column) and the DDL in [database/schema/001_star_schema.sql](database/schema/001_star_schema.sql).
 
 - **Fact tables:** `fact_orders_aggregate` (one row per order), `fact_order_lines` (one row per order × product)
 - **Dimension tables:** `dim_customers`, `dim_products`, `dim_target_orders`, `dim_date`
-- **Supporting tables:** `fx_rates` (daily USD↔INR), `etl_file_loads` (idempotent load log)
+- **Supporting tables:** `fx_rates` (daily USD→INR), `etl_file_loads` (load log), `stg_order_lines` and `stg_orders_aggregate` (raw rows staged by n8n)
 - **Delivery flags are recalculated** from dates and quantities, and the supplied flags are kept for reconciliation (see [profiling_findings.md](docs/data_dictionary/profiling_findings.md), F4).
 
 ## Supply Chain KPIs
@@ -79,23 +192,38 @@ Star schema designed from the profiled CSVs. See [star_schema.md](docs/data_dict
 
 ```
 AI-Supply-Chain-Analytics/
-├── data/            # raw source CSVs (historical/, india/, usa/) and processed outputs (ignored)
-├── database/        # schema DDL, migrations, seeds, validation scripts
-├── n8n/             # exported n8n workflow JSON files
-├── notebooks/       # exploratory Jupyter notebooks
-├── src/             # Python package: ingestion, transformation, analytics, utils
-├── sql/             # staging, transformation, KPI and business queries
-├── reports/         # KPI analysis, business insights, visualizations
-├── docs/            # architecture, data dictionary, phase notes, screenshots
-├── tests/           # unit tests for transformations and KPI logic
-├── .env.example     # documents required environment variables (no real values)
+├── data/
+│   ├── raw/{historical,india,usa}/   # 9 source CSVs (Phase 2)
+│   └── processed/                    # generated outputs (ignored)
+├── database/
+│   ├── schema/          # 001 star schema, 002 RLS (Phases 2-3)
+│   ├── seeds/           # 001 dim_date (Phase 3)
+│   └── migrations/      # 001 staging, 002 stage_file(), 003 load log (Phases 4-5)
+├── n8n/
+│   ├── workflows/       # daily_orders_ingest.json (Phase 4)
+│   └── code/            # parse_csv_attachments.js (Phase 4)
+├── src/
+│   ├── utils/           # db.py, data_quality.py
+│   ├── analytics/       # profile_raw_data.py (KPIs in Phase 7)
+│   ├── db_setup/        # check_connection, apply_schema, migrate, verify_schema
+│   ├── transformation/  # clean.py (Phase 5)
+│   └── ingestion/       # load_star_schema.py (Phase 5), load_fx_rates.py (Phase 6)
+├── sql/                 # KPI and business queries (Phase 7+)
+├── tests/               # 55 unit tests
+├── reports/             # KPI analysis, insights, visualizations (Phases 8-9)
+├── notebooks/           # exploratory notebooks
+├── docs/
+│   ├── architecture/
+│   ├── data_dictionary/
+│   └── project_phases/  # phase guides
+├── .env.example         # required environment variables (no real values)
 ├── requirements.txt
 └── PROJECT_STATUS.md
 ```
 
 ## Getting Started
 
-**Prerequisites:** Python 3.10+, Git, a Supabase account, an n8n instance (cloud or self-hosted), and an Open Exchange Rates App ID.
+**Prerequisites:** Python 3.10+, Git, a Supabase account, Node.js 24+ for n8n, and an Open Exchange Rates App ID (free plan).
 
 ```bash
 git clone https://github.com/ritaja2003/ai-powered-supply-chain-analytics.git
@@ -108,43 +236,33 @@ pip install -r requirements.txt
 cp .env.example .env   # then fill in your own values; .env is never committed
 ```
 
-### Run data profiling and tests
+### Run in phase order
 
 ```bash
+# Phase 2: profiling and tests
 python -m src.analytics.profile_raw_data   # writes docs/data_dictionary/profiling_report.md
-python -m pytest                           # unit tests for the data-quality checks
+python -m pytest                           # all unit tests
+
+# Phases 3-4: database
+python -m src.db_setup.check_connection    # can Python reach Supabase?
+python -m src.db_setup.apply_schema        # tables + calendar (one transaction)
+python -m src.db_setup.migrate             # staging tables, stage_file(), load log
+python -m src.db_setup.verify_schema       # keys, constraints, flag logic, staging
+
+# Phase 4: n8n (separate terminal)
+npm install -g n8n
+n8n start                                  # then import n8n/workflows/daily_orders_ingest.json
+
+# Phase 5: validate and load the star schema
+python -m src.ingestion.load_star_schema --dry-run
+python -m src.ingestion.load_star_schema
+
+# Phase 6: exchange rates
+python -m src.ingestion.load_fx_rates
 ```
 
-### Set up the database (Supabase)
-
-Create a Supabase project, put its Session pooler details in `.env`, then:
-
-```bash
-python -m src.db_setup.check_connection   # can Python reach the database?
-python -m src.db_setup.apply_schema       # create tables + calendar (one transaction)
-python -m src.db_setup.migrate            # apply later changes (staging tables, stage_file)
-python -m src.db_setup.verify_schema      # prove keys, constraints and flag logic work
-```
-
-Full walkthrough: [phase_03_supabase_setup.md](docs/project_phases/phase_03_supabase_setup.md). ### Automate ingestion (n8n)
-
-Requires Node.js 24+. Install with `npm install -g n8n`, start with `n8n start`, then follow [phase_04_n8n_automation.md](docs/project_phases/phase_04_n8n_automation.md). Setup for the FX API will be added in Phase 6.
-
-## Project Roadmap
-
-| # | Phase | Status |
-|---|---|---|
-| 1 | Project Initialization | ✅ Complete |
-| 2 | Dataset Exploration & Data Dictionary | ✅ Complete |
-| 3 | PostgreSQL / Supabase Setup | ✅ Complete |
-| 4 | n8n Automation | ✅ Complete |
-| 5 | Python Data Processing | Complete |
-| 6 | Date & Currency | Complete |
-| 7 | Supply Chain KPI Development | Pending |
-| 8 | Quadratic AI Analysis | Pending |
-| 9 | Business Insights | Pending |
-| 10 | Final Documentation | Pending |
+Step-by-step guides: [Phase 3](docs/project_phases/phase_03_supabase_setup.md) · [Phase 4](docs/project_phases/phase_04_n8n_automation.md) · [Phase 5](docs/project_phases/phase_05_python_processing.md) · [Phase 6](docs/project_phases/phase_06_date_currency.md)
 
 ## Security
 
-No credentials are stored in this repository. All secrets (database URL, API keys, Gmail access) are loaded from a local `.env` file, which is excluded by `.gitignore`. See [.env.example](.env.example) for the required variables.
+No credentials are stored in this repository. All secrets (database password, API keys) are loaded from a local `.env` file, which is excluded by `.gitignore`; Gmail access is an OAuth credential stored inside n8n. See [.env.example](.env.example) for the required variables.
