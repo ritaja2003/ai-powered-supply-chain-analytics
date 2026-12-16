@@ -86,7 +86,11 @@ Reference material, kept locally and **not committed** because it is course cont
 - [x] n8n owner account created (local)
 - [x] Gmail OAuth2 credential connected (Google Cloud project `supply-chain-n8n-517912`, testing mode)
 - [x] Postgres credential connected (Session pooler, SSL require, "Ignore SSL Issues" on; see Known Issues)
-- [ ] Build the 4-node workflow, send the test emails, verify staging counts (226/128 India, 109/57 USA) and duplicate handling
+- [x] Workflow "Daily orders ingest" imported from `n8n/workflows/daily_orders_ingest.json`; credentials and `processed` label attached
+- [x] **India test email processed end to end (2026-12-16, n8n execution 3, 4.1 s):** 226 order lines + 128 orders staged, both files `staged` in `etl_file_loads` with the Gmail message id. Staged values compared cell by cell with the source CSVs: identical.
+- [ ] USA test email (expected 109 / 57)
+- [ ] Duplicate check through n8n (re-process the India email → `duplicate`, counts unchanged)
+- [ ] Publish (activate) the workflow
 - [ ] Export the workflow to `n8n/workflows/daily_orders_ingest.json`
 
 ## Blockers
@@ -134,7 +138,7 @@ Reference material, kept locally and **not committed** because it is course cont
 |---|---|
 | GitHub repository | ✅ Connected and pushed |
 | Database (Supabase) | ✅ Live: 10 tables + `schema_migrations`, RLS on, `dim_date` loaded, `stage_file()` installed, verified 42/42. Data tables still empty. |
-| n8n workflow | n8n 2.50.14 running locally; workflow not built yet |
+| n8n workflow | ✅ Built and tested with the India email (226/128 rows staged, identical to source). Not yet published. |
 | Python implementation | Data-quality module, profiler, DB setup and migration scripts done. 26/26 tests pass. |
 | KPI validation | Not started |
 | Quadratic AI | Not connected |
@@ -153,6 +157,10 @@ Reference material, kept locally and **not committed** because it is course cont
 | `749c450` | feat: add Supabase setup scripts, RLS and dim_date seed (Phase 3) |
 | `17d4dbf` | docs: record Supabase project region and creation settings |
 | `14dc83d` | docs: Phase 3 complete - schema live in Supabase, 32/32 checks pass |
+| `d7fd590` | feat: add staging tables, stage_file() and migration runner (Phase 4) |
+| `2713083` | docs: record n8n 2.50.14 install and startup notes |
+| `3d5137e` | docs: record n8n credentials setup and SSL note |
+| `4667642` | feat: add n8n workflow template and link Code node items to emails |
 
 Workflow: every commit is pushed to GitHub straight away (user's standing instruction, 2026-12-16).
 
@@ -196,5 +204,5 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 ## Next Recommended Action
 
 1. Make sure n8n is running (`n8n start`) and the Gmail label `processed` exists.
-2. Build the 4-node workflow, then the user sends the test emails (steps 4–7 of the Phase 4 guide).
+2. User sends the USA test email; check 109/57 rows. Then the duplicate check, publish the workflow, and close Phase 4.
 3. Consider resetting the Supabase database password: it was pasted into the chat once (then update `.env`).
