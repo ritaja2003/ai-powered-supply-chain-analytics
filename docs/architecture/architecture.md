@@ -42,9 +42,9 @@
 A **star schema** keeps measurable events (facts) in central tables and descriptive attributes (dimensions) in surrounding tables. It suits analytics because queries are simple joins of facts to dimensions, and aggregations stay fast.
 
 - **Facts:** `fact_order_lines` (one row per order line, the finest grain) and `fact_orders_aggregate` (one row per order).
-- **Dimensions:** `dim_customers`, `dim_products`, `dim_target_orders` (customer-level OT/IF/OTIF targets), plus `dim_date` (created in Phase 6).
+- **Dimensions:** `dim_customers`, `dim_products`, `dim_target_orders` (customer-level OT/IF/OTIF targets), plus `dim_date`.
 
-Exact columns, keys and types will be designed in **Phase 2** from the real CSV files. Nothing is assumed in advance.
+Exact columns, keys and types were designed in **Phase 2** from the real CSV files. See [star_schema.md](../data_dictionary/star_schema.md) (ER diagram, decisions D1–D12) and [data_dictionary.md](../data_dictionary/data_dictionary.md). Supporting tables: `fx_rates` and `etl_file_loads`. `dim_date` is created in Phase 3 together with the schema.
 
 ## 4. KPI Grain Rules
 

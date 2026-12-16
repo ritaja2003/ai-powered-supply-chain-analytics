@@ -13,7 +13,7 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 
 ## Current Phase
 
-**Phase 2: Dataset Exploration 🟡 in progress.** Raw data is in place, and profiling is next.
+**Phase 2: Dataset Exploration ✅ complete.** Profiling, data dictionary and star schema design are done. Next: **Phase 3, PostgreSQL / Supabase Setup**.
 
 Reference material, kept locally and **not committed** because it is course content: `C:\Users\Admin\Downloads\end-to-end-supply-chain-analytics-project-using-ai-tools-quadratic-n8n\` contains setup PDFs (n8n local host, Supabase, Gmail OAuth), `Supply_Chain_Concepts.pdf`, `SC_Concepts_Example.xlsx`, `Quadratic_Excerises.pdf` and `Required_Prompts.pdf`.
 
@@ -22,7 +22,7 @@ Reference material, kept locally and **not committed** because it is course cont
 | # | Phase | Status |
 |---|---|---|
 | 1 | Project Initialization | ✅ Complete |
-| 2 | Dataset Exploration | 🟡 In progress |
+| 2 | Dataset Exploration | ✅ Complete |
 | 3 | PostgreSQL / Supabase Setup | ⚪ Pending |
 | 4 | n8n Automation | ⚪ Pending |
 | 5 | Python Data Processing | ⚪ Pending |
@@ -44,16 +44,24 @@ Reference material, kept locally and **not committed** because it is course cont
 - [x] Public GitHub repo created via the GitHub web UI
 - [x] Remote `origin` connected and `main` pushed. Local and remote are at the same commit.
 
-### Phase 2 (in progress)
+### Phase 2
 - [x] Dataset obtained from the tutorial's `Dataset.zip`. The Kaggle "AtliQ Mart" dataset was considered but rejected because it is India-only.
 - [x] 9 CSVs copied into `data/raw/historical/`, `data/raw/india/` and `data/raw/usa/`. All 9 are byte-identical to the source and committed to Git.
+- [x] Reusable data-quality module (`src/utils/data_quality.py`) with 10 passing unit tests
+- [x] Profiler run on all 9 files. Report: `docs/data_dictionary/profiling_report.md`
+- [x] Relationships verified (all foreign keys valid, aggregate ↔ order lines consistent)
+- [x] Findings and design implications written: `docs/data_dictionary/profiling_findings.md`
+- [x] F4 decided: delivery flags are recalculated from dates and quantities; supplied flags kept as `src_*`
+- [x] Data dictionary: `docs/data_dictionary/data_dictionary.md`
+- [x] Star schema design, ER diagram and decisions D1–D12: `docs/data_dictionary/star_schema.md`
+- [x] DDL draft: `database/schema/001_star_schema.sql` (not executed yet: no local PostgreSQL; runs in Phase 3)
+- [x] Schema assumptions re-checked on the CSVs (line customer/date = order header, every order has lines, agreed ≥ placement date)
 
-## Pending Milestones (Phase 2)
+## Pending Milestones (Phase 3)
 
-- [ ] Profile columns, data types, nulls and duplicates
-- [ ] Map relationships between tables
-- [ ] Write the data dictionary
-- [ ] Design the star schema
+- [ ] User creates the Supabase project and stores the DB password locally in `.env` (never in chat)
+- [ ] Run `001_star_schema.sql` and verify tables, keys and constraints
+- [ ] Populate `dim_date`
 
 ## Blockers
 
@@ -73,15 +81,24 @@ Reference material, kept locally and **not committed** because it is course cont
 | `.gitattributes` | Keeps line endings consistent (LF), and keeps raw data byte-identical |
 | `.env.example` | Template for required environment variables |
 | `requirements.txt` | Python dependencies |
+| `pytest.ini` | Test configuration (lets tests import `src`) |
+| `src/utils/data_quality.py` | Reusable data-quality checks (profiling now, ingestion validation later) |
+| `src/analytics/profile_raw_data.py` | Profiles all raw CSVs and writes the report |
+| `tests/test_data_quality.py` | Unit tests for the data-quality checks |
+| `docs/data_dictionary/profiling_report.md` | Generated profiling evidence (do not edit by hand) |
+| `docs/data_dictionary/profiling_findings.md` | Interpretation, design implications, decisions |
+| `docs/data_dictionary/data_dictionary.md` | Every source and target column, with types and rules |
+| `docs/data_dictionary/star_schema.md` | ER diagram, grain, design decisions, constraints |
+| `database/schema/001_star_schema.sql` | DDL for the star schema (draft, run in Phase 3) |
 
 ## Component Status
 
 | Component | Status |
 |---|---|
 | GitHub repository | ✅ Connected and pushed |
-| Database (Supabase) | Not created |
+| Database (Supabase) | Schema designed (DDL draft); project not created |
 | n8n workflow | Not created |
-| Python implementation | Not started |
+| Python implementation | Data-quality module and profiler done. 10/10 tests pass. |
 | KPI validation | Not started |
 | Quadratic AI | Not connected |
 
@@ -91,9 +108,13 @@ Reference material, kept locally and **not committed** because it is course cont
 |---|---|
 | `6fd69ab` | chore: initialize project structure and documentation |
 | `ef42c9e` | docs: mark Phase 1 complete and record GitHub setup |
+| `56a0d62` | docs: add dataset layout and record Phase 2 data intake |
+| `04cb5f6` | data: commit raw source CSVs for reproducibility |
 
 ## Known Issues
 
+- **Data:** India daily file: `On Time` flag contradicts the dates on 93/226 lines (finding F4). Handled: flags are recalculated.
+- **Data:** daily files contain actual delivery dates after the file date. The data is simulated (finding F5).
 - GitHub CLI (`gh`) is not installed. It isn't needed for now, because Git pushes over HTTPS with saved credentials.
 - Git's credential helper is set to `store`, which saves your GitHub credential as plain text in your user profile. Switching to Git Credential Manager is recommended (see Phase 1 notes).
 
@@ -106,8 +127,12 @@ Reference material, kept locally and **not committed** because it is course cont
 | 2026-12-15 | Repo created through the GitHub web UI instead of `gh` | `gh` was not installed. It was created empty (no README/license) to avoid history conflicts with the local commit. |
 | 2026-12-15 | Project moved to `D:\AI-Supply-Chain-Analytics` | Permanent location, chosen by the user |
 | 2026-12-15 | Added `data/raw/historical/` for the bulk-load files | Dataset has two kinds of files: a historical bulk load (India + USA combined) and daily per-region email files. Raw file names are kept unchanged. |
+| 2026-12-15 | Profiling checks live in `src/utils/data_quality.py`, separate from the runner script | Phase 4/5 will reuse the same checks to validate each incoming file |
+| 2026-12-15 | F4: delivery flags recalculated from dates and quantities (generated columns in `fact_order_lines`); supplied flags kept as `src_*` | Dates and quantities are the evidence; the rule gives identical results on all historical lines |
+| 2026-12-15 | Natural source IDs as primary keys, no surrogate keys | IDs are unique and stable; no attribute history in the data (D4) |
 | 2026-12-15 | Raw dataset CSVs are committed (user choice; replaces the earlier ignore-by-default rule) | Lets anyone reproduce the project from a clone. Small (~2.4 MB). Course credited in `data/README.md`. `data/raw/** -text` keeps the bytes unchanged. Processed outputs stay ignored. |
 
 ## Next Recommended Action
 
-Continue **Phase 2**: profile every CSV with Pandas (types, nulls, duplicates, key relationships), write the data dictionary, and design the star schema.
+1. Commit the Phase 2 work.
+2. Start Phase 3: the user creates a Supabase project (credentials stay in Supabase and the local `.env`), then we run and verify `database/schema/001_star_schema.sql`.

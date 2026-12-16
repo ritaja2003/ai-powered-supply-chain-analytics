@@ -2,7 +2,7 @@
 
 An end-to-end, automated analytics pipeline that ingests daily sales data from email, stores it in a cloud PostgreSQL star schema, calculates supply chain KPIs (OTIF, fill rates), and turns them into business insights using AI.
 
-> **Status:** Phase 1 of 10 complete. Next: Phase 2 (Dataset Exploration). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
+> **Status:** Phases 1–2 of 10 complete. Next: Phase 3 (PostgreSQL / Supabase Setup). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
 
 ---
 
@@ -54,13 +54,14 @@ Full details: [docs/architecture/architecture.md](docs/architecture/architecture
 | AI analysis | Quadratic AI | AI-assisted spreadsheet analysis |
 | Version control | Git, GitHub | Source control and project management |
 
-## Data Model (planned)
+## Data Model
 
-Star schema. Columns will be finalized in Phase 2 after inspecting the actual CSV files.
+Star schema designed from the profiled CSVs. See [star_schema.md](docs/data_dictionary/star_schema.md) (ER diagram and design decisions), [data_dictionary.md](docs/data_dictionary/data_dictionary.md) (every column) and the DDL in [database/schema/001_star_schema.sql](database/schema/001_star_schema.sql).
 
-- **Fact tables:** `fact_orders_aggregate` (order level), `fact_order_lines` (line-item level)
-- **Dimension tables:** `dim_customers`, `dim_products`, `dim_target_orders`
-- **Analytics layer:** `dim_date`, exchange-rate table, consolidated `fact_summary`
+- **Fact tables:** `fact_orders_aggregate` (one row per order), `fact_order_lines` (one row per order × product)
+- **Dimension tables:** `dim_customers`, `dim_products`, `dim_target_orders`, `dim_date`
+- **Supporting tables:** `fx_rates` (daily USD↔INR), `etl_file_loads` (idempotent load log)
+- **Delivery flags are recalculated** from dates and quantities, and the supplied flags are kept for reconciliation (see [profiling_findings.md](docs/data_dictionary/profiling_findings.md), F4).
 
 ## Supply Chain KPIs
 
@@ -107,6 +108,13 @@ pip install -r requirements.txt
 cp .env.example .env   # then fill in your own values; .env is never committed
 ```
 
+### Run data profiling and tests
+
+```bash
+python -m src.analytics.profile_raw_data   # writes docs/data_dictionary/profiling_report.md
+python -m pytest                           # unit tests for the data-quality checks
+```
+
 Detailed setup for Supabase, n8n and the API will be added as each phase is completed.
 
 ## Project Roadmap
@@ -114,7 +122,7 @@ Detailed setup for Supabase, n8n and the API will be added as each phase is comp
 | # | Phase | Status |
 |---|---|---|
 | 1 | Project Initialization | ✅ Complete |
-| 2 | Dataset Exploration & Data Dictionary | Pending |
+| 2 | Dataset Exploration & Data Dictionary | ✅ Complete |
 | 3 | PostgreSQL / Supabase Setup | Pending |
 | 4 | n8n Automation | Pending |
 | 5 | Python Data Processing | Pending |
