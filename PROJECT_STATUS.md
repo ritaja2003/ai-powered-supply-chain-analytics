@@ -13,7 +13,7 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 
 ## Current Phase
 
-**Phase 4: n8n Automation 🟡 in progress.** Staging tables and the `stage_file()` function are live in Supabase (verified). Next: start n8n, then the user sets up the Gmail and Postgres credentials and sends the test emails. Guide: `docs/project_phases/phase_04_n8n_automation.md`.
+**Phase 4: n8n Automation ✅ complete.** Both daily emails (India, USA) flowed Gmail → n8n → Supabase staging, identical to the source files. Next: **Phase 5, Python Data Processing** (validate staging + load historical and daily data into the star schema).
 
 Reference material, kept locally and **not committed** because it is course content: `C:\Users\Admin\Downloads\end-to-end-supply-chain-analytics-project-using-ai-tools-quadratic-n8n\` contains setup PDFs (n8n local host, Supabase, Gmail OAuth), `Supply_Chain_Concepts.pdf`, `SC_Concepts_Example.xlsx`, `Quadratic_Excerises.pdf` and `Required_Prompts.pdf`.
 
@@ -24,7 +24,7 @@ Reference material, kept locally and **not committed** because it is course cont
 | 1 | Project Initialization | ✅ Complete |
 | 2 | Dataset Exploration | ✅ Complete |
 | 3 | PostgreSQL / Supabase Setup | ✅ Complete |
-| 4 | n8n Automation | 🟡 In progress |
+| 4 | n8n Automation | ✅ Complete |
 | 5 | Python Data Processing | ⚪ Pending |
 | 6 | Date & Currency Transformation | ⚪ Pending |
 | 7 | Supply Chain KPI Development | ⚪ Pending |
@@ -70,7 +70,7 @@ Reference material, kept locally and **not committed** because it is course cont
 - [x] `apply_schema`: 8 tables, RLS and 730 `dim_date` rows created in one transaction
 - [x] `verify_schema`: 32/32 checks passed (tables, PKs, RLS, 8 FKs, generated flags, calendar, F4 flag logic, CHECK and FK rejections); test rows rolled back and confirmed gone
 
-### Phase 4 (in progress)
+### Phase 4
 - [x] Design: n8n stages raw rows, Python cleans (Phase 5); all load logic in the SQL function `stage_file()`
 - [x] Node.js upgraded 20.11.1 → 24.22.3 (n8n needs Node ≥ 24; user chose this over Docker / n8n Cloud)
 - [x] Migration runner `src/db_setup/migrate.py` (one transaction per file, `schema_migrations` with checksums)
@@ -80,7 +80,7 @@ Reference material, kept locally and **not committed** because it is course cont
 - [x] n8n Code node parser `n8n/code/parse_csv_attachments.js`: output identical to Python `csv` on all 4 daily files
 - [x] 26/26 offline tests pass
 
-## Pending Milestones (Phase 4)
+## Phase 4 setup log
 
 - [x] n8n 2.50.14 installed (`npm install -g n8n`, 13 min) and started at http://localhost:5678
 - [x] n8n owner account created (local)
@@ -88,10 +88,13 @@ Reference material, kept locally and **not committed** because it is course cont
 - [x] Postgres credential connected (Session pooler, SSL require, "Ignore SSL Issues" on; see Known Issues)
 - [x] Workflow "Daily orders ingest" imported from `n8n/workflows/daily_orders_ingest.json`; credentials and `processed` label attached
 - [x] **India test email processed end to end (2026-12-16, n8n execution 3, 4.1 s):** 226 order lines + 128 orders staged, both files `staged` in `etl_file_loads` with the Gmail message id. Staged values compared cell by cell with the source CSVs: identical.
-- [ ] USA test email (expected 109 / 57)
-- [ ] Duplicate check through n8n (re-process the India email → `duplicate`, counts unchanged)
-- [ ] Publish (activate) the workflow
-- [ ] Export the workflow to `n8n/workflows/daily_orders_ingest.json`
+- [x] **USA test email processed:** 109 order lines + 57 orders staged, identical to the source CSVs; India counts unchanged
+- Optional, not done (user decision): duplicate check through n8n (already proven by `verify_schema` on the same `stage_file()`), and publishing the workflow for automatic polling
+- [x] Workflow definition in Git: `n8n/workflows/daily_orders_ingest.json` (template without credentials; the live copy adds credential references and the label id)
+
+## Pending Milestones (Phase 5)
+
+- [ ] Plan Phase 5: validate staged rows, load dimensions, historical facts and daily facts into the star schema
 
 ## Blockers
 
@@ -137,8 +140,8 @@ Reference material, kept locally and **not committed** because it is course cont
 | Component | Status |
 |---|---|
 | GitHub repository | ✅ Connected and pushed |
-| Database (Supabase) | ✅ Live: 10 tables + `schema_migrations`, RLS on, `dim_date` loaded, `stage_file()` installed, verified 42/42. Data tables still empty. |
-| n8n workflow | ✅ Built and tested with the India email (226/128 rows staged, identical to source). Not yet published. |
+| Database (Supabase) | ✅ Live: 10 tables + `schema_migrations`, RLS on, `dim_date` loaded, `stage_file()` installed, verified 42/42. Staging holds the 4 daily files (520 rows); star-schema tables still empty. |
+| n8n workflow | ✅ Built and tested end to end with India (226/128) and USA (109/57) emails; identical to source. Run manually (not published). |
 | Python implementation | Data-quality module, profiler, DB setup and migration scripts done. 26/26 tests pass. |
 | KPI validation | Not started |
 | Quadratic AI | Not connected |
@@ -161,6 +164,7 @@ Reference material, kept locally and **not committed** because it is course cont
 | `2713083` | docs: record n8n 2.50.14 install and startup notes |
 | `3d5137e` | docs: record n8n credentials setup and SSL note |
 | `4667642` | feat: add n8n workflow template and link Code node items to emails |
+| `adc6d88` | docs: record successful India ingestion test through n8n |
 
 Workflow: every commit is pushed to GitHub straight away (user's standing instruction, 2026-12-16).
 
@@ -203,6 +207,5 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 
 ## Next Recommended Action
 
-1. Make sure n8n is running (`n8n start`) and the Gmail label `processed` exists.
-2. User sends the USA test email; check 109/57 rows. Then the duplicate check, publish the workflow, and close Phase 4.
+1. Start Phase 5 (Python Data Processing): explain the plan, then build the loader that validates staged rows and fills the star schema (dimensions, historical facts, daily facts).
 3. Consider resetting the Supabase database password: it was pasted into the chat once (then update `.env`).

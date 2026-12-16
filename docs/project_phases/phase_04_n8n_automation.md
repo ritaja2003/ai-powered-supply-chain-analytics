@@ -113,5 +113,8 @@ In n8n: **⋯ → Download**. Save it as `n8n/workflows/daily_orders_ingest.json
 - [x] Gmail + Postgres credentials in n8n. Postgres needed **Ignore SSL Issues** on ("SSL certificate is not trusted" otherwise); hardening via Supabase's CA certificate is recorded in PROJECT_STATUS.
 - [x] Workflow built (imported from `n8n/workflows/daily_orders_ingest.json`)
 - [x] India email: 226 / 128 rows staged, identical to the source CSVs (n8n execution 3, 4.1 s)
-- [ ] USA email (109 / 57), duplicate check, publish
-- [ ] Workflow exported to `n8n/workflows/`
+- [x] USA email: 109 / 57 rows staged, identical to the source CSVs
+- Optional, skipped by choice: duplicate check via n8n (covered by `verify_schema`), publishing for automatic polling
+- [x] Workflow definition saved in `n8n/workflows/daily_orders_ingest.json`
+
+✅ **Phase 4 complete (2026-12-16).**
