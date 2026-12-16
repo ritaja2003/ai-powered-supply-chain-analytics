@@ -1,0 +1,115 @@
+{
+  "name": "Daily orders ingest",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "subject:\"Daily Orders\" has:attachment -label:processed"
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "29428bc7-6717-4179-8285-fc2294feb71b"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node: \"Parse CSV attachments\"\n// Mode: Run Once for All Items. Language: JavaScript.\n//\n// Input:  items from the Gmail Trigger with \"Download Attachments\" on\n//         (binary properties attachment_0, attachment_1, ...).\n// Output: one item per CSV attachment:\n//         { source_file, gmail_message_id, row_count, rows_json }\n//         rows_json is a JSON array of row objects keyed by the raw CSV\n//         headers. stage_file() in PostgreSQL does everything else\n//         (file type, duplicate check, header renaming, insert).\n//\n// Kept in Git so the logic is reviewed and versioned like other code;\n// paste it into the Code node.\n\nconst items = $input.all();\nconst out = [];\n\nfor (let i = 0; i < items.length; i++) {\n  const item = items[i];\n  const messageId = item.json.id || null;\n\n  for (const [key, bin] of Object.entries(item.binary || {})) {\n    const name = bin.fileName || '';\n    if (!name.toLowerCase().endsWith('.csv')) continue; // skip signatures, images, ...\n\n    const buffer = await this.helpers.getBinaryDataBuffer(i, key);\n    const rows = parseCsv(buffer.toString('utf8'));\n    if (rows.length === 0) {\n      throw new Error(`Attachment ${name} has a header but no data rows`);\n    }\n    out.push({\n      json: {\n        source_file: name,\n        gmail_message_id: messageId,\n        row_count: rows.length,\n        rows_json: JSON.stringify(rows),\n      },\n      pairedItem: { item: i }, // links back to the email, so later nodes can read its id\n    });\n  }\n}\n\nreturn out;\n\n// Minimal RFC 4180 CSV parser: handles quoted fields, \"\" escapes, CRLF/LF,\n// a UTF-8 byte-order mark and a missing final newline. All values stay text.\nfunction parseCsv(text) {\n  text = text.replace(/^\ufeff/, '');\n  const records = [];\n  let field = '';\n  let record = [];\n  let inQuotes = false;\n\n  for (let p = 0; p < text.length; p++) {\n    const c = text[p];\n    if (inQuotes) {\n      if (c === '\"' && text[p + 1] === '\"') { field += '\"'; p++; }\n      else if (c === '\"') { inQuotes = false; }\n      else { field += c; }\n    } else if (c === '\"') {\n      inQuotes = true;\n    } else if (c === ',') {\n      record.push(field); field = '';\n    } else if (c === '\\n' || c === '\\r') {\n      if (c === '\\r' && text[p + 1] === '\\n') p++;\n      record.push(field); field = '';\n      records.push(record); record = [];\n    } else {\n      field += c;\n    }\n  }\n  if (field !== '' || record.length > 0) { record.push(field); records.push(record); }\n\n  const nonEmpty = records.filter(r => r.some(v => v.trim() !== ''));\n  if (nonEmpty.length === 0) return [];\n  const headers = nonEmpty[0].map(h => h.trim());\n  return nonEmpty.slice(1).map((r, n) => {\n    if (r.length !== headers.length) {\n      throw new Error(`CSV row ${n + 2} has ${r.length} fields, expected ${headers.length}`);\n    }\n    return Object.fromEntries(headers.map((h, k) => [h, r[k]]));\n  });\n}\n"
+      },
+      "name": "Parse CSV attachments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "id": "fe491697-ed53-4a39-80b1-e807e71ac7f0"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM stage_file($1, $2::jsonb, $3);",
+        "options": {
+          "queryReplacement": "={{ [$json.source_file, $json.rows_json, $json.gmail_message_id] }}"
+        }
+      },
+      "name": "Stage file",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        520,
+        0
+      ],
+      "id": "2e22eafc-8aa8-4adc-9e6a-66e2e2d9dd79"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": []
+      },
+      "name": "Label processed",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        780,
+        0
+      ],
+      "id": "f6fd771d-bd2e-49f7-9967-212efb8a9d7f"
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Parse CSV attachments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse CSV attachments": {
+      "main": [
+        [
+          {
+            "node": "Stage file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage file": {
+      "main": [
+        [
+          {
+            "node": "Label processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

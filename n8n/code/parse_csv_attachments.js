@@ -35,6 +35,7 @@ for (let i = 0; i < items.length; i++) {
         row_count: rows.length,
         rows_json: JSON.stringify(rows),
       },
+      pairedItem: { item: i }, // links back to the email, so later nodes can read its id
     });
   }
 }
