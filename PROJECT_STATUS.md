@@ -83,8 +83,9 @@ Reference material, kept locally and **not committed** because it is course cont
 ## Pending Milestones (Phase 4)
 
 - [x] n8n 2.50.14 installed (`npm install -g n8n`, 13 min) and started at http://localhost:5678
-- [ ] User creates the local n8n owner account
-- [ ] User: Gmail OAuth credential (Google Cloud) and Postgres credential in n8n
+- [x] n8n owner account created (local)
+- [x] Gmail OAuth2 credential connected (Google Cloud project `supply-chain-n8n-517912`, testing mode)
+- [x] Postgres credential connected (Session pooler, SSL require, "Ignore SSL Issues" on; see Known Issues)
 - [ ] Build the 4-node workflow, send the test emails, verify staging counts (226/128 India, 109/57 USA) and duplicate handling
 - [ ] Export the workflow to `n8n/workflows/daily_orders_ingest.json`
 
@@ -163,6 +164,10 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 - **n8n via npm is a maintenance line:** at startup n8n 2.50.14 reports that the npm package is deprecated since v3 and the 2.x line only gets security fixes; n8n recommends Docker. It works for this project. Moving to Docker later only needs a workflow export/import.
 - npm 11 skipped install scripts for 13 n8n dependencies (e.g. `sqlite3`, `isolated-vm`). n8n still started and its SQLite database works. Revisit only if a node fails.
 - n8n's Python task runner is unavailable (no virtual environment). Not needed: the Code node uses JavaScript.
+- **n8n Postgres credential skips certificate verification** ("Ignore SSL Issues" on): with it off, n8n reports "The SSL certificate is not trusted" because Supabase uses its own CA. Traffic is still encrypted. Hardening: download Supabase's CA certificate (Project Settings → Database → SSL Configuration), paste it into the credential's **CA Certificate** field, then turn the option off.
+- Google OAuth app is in **testing mode**: the Gmail authorization expires every 7 days; reconnect the credential in n8n when it does.
+- A duplicate empty Google Cloud project `ornate-reef-517912-i3` (also named supply-chain-n8n) was created by mistake on 2026-12-16. It can be shut down (IAM & Admin → Settings).
+- The Google OAuth Client Secret was briefly visible in a screenshot during setup (stored only in n8n). Optional: rotate it in Google Cloud and update the n8n credential.
 - GitHub CLI (`gh`) is not installed. It isn't needed for now, because Git pushes over HTTPS with saved credentials.
 - Git's credential helper is set to `store`, which saves your GitHub credential as plain text in your user profile. Switching to Git Credential Manager is recommended (see Phase 1 notes).
 
@@ -190,6 +195,6 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 
 ## Next Recommended Action
 
-1. User: create the n8n owner account at http://localhost:5678 (n8n is running in the "n8n install" terminal tab).
-2. User: Gmail and Postgres credentials in n8n (steps 2–4 of the Phase 4 guide); then build and test the workflow.
+1. Make sure n8n is running (`n8n start`) and the Gmail label `processed` exists.
+2. Build the 4-node workflow, then the user sends the test emails (steps 4–7 of the Phase 4 guide).
 3. Consider resetting the Supabase database password: it was pasted into the chat once (then update `.env`).

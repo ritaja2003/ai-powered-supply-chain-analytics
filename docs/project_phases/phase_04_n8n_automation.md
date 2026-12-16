@@ -110,6 +110,6 @@ In n8n: **⋯ → Download**. Save it as `n8n/workflows/daily_orders_ingest.json
 - [x] Migrations 001–002 applied to Supabase; `verify_schema` 42/42 (incl. `stage_file` with a real file, rolled back)
 - [x] Code node parser written and checked (4/4 daily files identical to Python `csv`)
 - [x] n8n 2.50.14 installed and started (npm 11 skipped some install scripts; n8n still runs. The npm package is a 2.x security-fix line, and n8n recommends Docker for v3.)
-- [ ] Gmail + Postgres credentials in n8n (user)
+- [x] Gmail + Postgres credentials in n8n. Postgres needed **Ignore SSL Issues** on ("SSL certificate is not trusted" otherwise); hardening via Supabase's CA certificate is recorded in PROJECT_STATUS.
 - [ ] Workflow built, test emails processed, counts verified
 - [ ] Workflow exported to `n8n/workflows/`
