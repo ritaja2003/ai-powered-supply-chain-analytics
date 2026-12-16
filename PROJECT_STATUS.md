@@ -150,6 +150,7 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 | 2026-12-15 | Profiling checks live in `src/utils/data_quality.py`, separate from the runner script | Phase 4/5 will reuse the same checks to validate each incoming file |
 | 2026-12-15 | F4: delivery flags recalculated from dates and quantities (generated columns in `fact_order_lines`); supplied flags kept as `src_*` | Dates and quantities are the evidence; the rule gives identical results on all historical lines |
 | 2026-12-15 | Natural source IDs as primary keys, no surrogate keys | IDs are unique and stable; no attribute history in the data (D4) |
+| 2026-12-16 | Supabase project `supply-chain-analytics` created in Tokyo (`ap-northeast-1`), Postgres (not OrioleDB), Data API off, auto-RLS on | Region default was kept; Mumbai was recommended but only affects latency, not code. Batch loads and reports don't need low latency. |
 | 2026-12-16 | Connect through Supabase's Session pooler | The direct connection host needs IPv6; the pooler works on IPv4 networks |
 | 2026-12-16 | RLS on every table with no policies | Supabase exposes `public` tables via its REST API; RLS blocks that, while the `postgres` user (pipeline) bypasses it |
 | 2026-12-16 | Schema applied by a Python script in one transaction, not pasted into the SQL editor | Reproducible, all-or-nothing, refuses to overwrite existing tables |

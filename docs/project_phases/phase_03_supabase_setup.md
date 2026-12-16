@@ -28,8 +28,9 @@ The star schema designed in Phase 2 becomes a real PostgreSQL database hosted on
 1. Sign in at https://supabase.com/dashboard and click **New project**.
 2. **Name:** `supply-chain-analytics` (any name works).
 3. **Database password:** click **Generate a password** and save it in your password manager. You'll need it once, for `.env`. Never paste it into chat, code or docs.
-4. **Region:** a South Asia (Mumbai) region if offered. It's closest to the Gujarat business, which means lower latency.
-5. **Plan:** Free. Click **Create new project** and wait about 2 minutes until it's ready.
+4. **Region:** a South Asia (Mumbai) region if offered. It's closest to the Gujarat business, which means lower latency. (This project ended up in Tokyo, `ap-northeast-1`. That's fine: the region only affects latency, and it can't be changed after creation.)
+5. **Data access:** untick **Enable Data API** (we connect directly to PostgreSQL), and tick **Enable RLS on new tables automatically**. **Postgres type:** standard Postgres, not OrioleDB (beta).
+6. **Plan:** Free. Click **Create new project** and wait about 2 minutes until it's ready.
 
 > A free project pauses after a period of inactivity. If a connection later fails, check the dashboard and click **Restore** if needed.
 
