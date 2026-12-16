@@ -2,7 +2,15 @@
 
 An end-to-end, automated analytics pipeline that ingests daily sales data from email, stores it in a cloud PostgreSQL star schema, calculates supply chain KPIs (OTIF, fill rates), and turns them into business insights using AI.
 
-> **Status:** Phases 1–7 of 10 complete. Next: Phase 8 (Quadratic AI). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
+> **Status:** ✅ All 10 phases complete. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the full log.
+
+**Headline results** (orders placed 2025-03-01 to 2025-05-17, India + USA):
+
+| Volume Fill Rate | Line Fill Rate | On-Time % | In-Full % | **OTIF %** | Undelivered value |
+|---|---|---|---|---|---|
+| 96.60 % | 65.95 % | 59.23 % | 52.62 % | **28.77 %** | ₹33.0M (3.44 %) |
+
+Every number is computed twice (SQL views and an independent Python calculation from the raw CSVs) and both agree. Findings and recommended actions: [business_insights.md](reports/business_insights/business_insights.md).
 
 ---
 
@@ -69,9 +77,9 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 | 5 | Python Data Processing | ✅ Complete |
 | 6 | Date & Currency | ✅ Complete |
 | 7 | Supply Chain KPI Development | ✅ Complete |
-| 8 | Quadratic AI Analysis | ⬜ Next |
-| 9 | Business Insights | ⬜ Pending |
-| 10 | Final Documentation | ⬜ Pending |
+| 8 | Quadratic AI Analysis | ✅ Complete |
+| 9 | Business Insights | ✅ Complete |
+| 10 | Final Documentation | ✅ Complete |
 
 ### Phase 1: Project Initialization ✅
 
@@ -174,13 +182,49 @@ Detailed guides live in [docs/project_phases/](docs/project_phases/).
 | Reports | `reports/kpi_analysis/kpi_summary.md` |
 | Docs | `docs/project_phases/phase_07_kpis.md` |
 
-### Phase 8: Quadratic AI Analysis ⬜ Next
+### Phase 8: Quadratic AI Analysis ✅
 
-Planned: analyse the KPI views with Quadratic AI and check its answers against the validated SQL/Python numbers.
+**What we did:** built `v_fact_summary` (the course's fact_summary: order lines with order value in INR, undelivered value and delay days) and a **read-only** database role for Quadratic, proven to be unable to write or see staging data. Generated an answer key for the course prompts (SQL and Python must agree), connected Quadratic, and compared its answers.
 
-### Phases 9–10 ⬜ Pending
+**Result:**
+- Quadratic matched exactly on all 7 KPIs, the top 5 India customers and In-Full by category.
+- It ranked the top 5 customers wrongly and understated revenue loss (₹21.1M instead of ₹33.0M), because it valued USA orders with the INR price list. The answer key caught it.
 
-Business insights in `reports/business_insights/`, and final documentation.
+| ![KPIs in Quadratic](docs/screenshots/quadratic/01_kpis.png) | ![Top 5 India customers](docs/screenshots/quadratic/03_top5_india_customers.png) |
+|---|---|
+
+| Area | Files / folders |
+|---|---|
+| SQL | `database/migrations/005_quadratic_access.sql` |
+| Code | `src/analytics/quadratic_answer_key.py`, `src/analytics/validate_kpis.py` (text comparison) |
+| Reports | `reports/quadratic/answer_key.md`, `reports/quadratic/validation.md` |
+| Screenshots | `docs/screenshots/quadratic/` (5 images) |
+| Docs | `docs/project_phases/phase_08_quadratic_ai.md` |
+
+### Phase 9: Business Insights ✅
+
+**What we did:** turned the validated numbers into findings and actions for management; hypotheses are labelled as such.
+
+**Result (highlights):**
+- 96.6 % of volume arrives, but only 28.77 % of orders are OTIF: shortfalls are small (about 10 % of a line) but frequent (34 % of lines).
+- All 35 customers miss all three targets; India and USA perform almost the same.
+- Short shipments fail more orders (43 %) than lateness (33 %); two clear customer groups (late-but-complete vs on-time-but-short) with named accounts to review.
+- Categories are flat (65.9-66.2 % In-Full), lateness is 1-3 days, and weekly OTIF has been flat at 27-31 % for 12 weeks.
+
+| Area | Files / folders |
+|---|---|
+| Reports | `reports/business_insights/business_insights.md` |
+| Docs | `docs/project_phases/phase_09_business_insights.md` |
+
+### Phase 10: Final Documentation ✅
+
+**What we did:** updated the README, the architecture document (system as built), phase guides and the status log; re-ran every check.
+
+**Result:** 61 unit tests pass; `verify_schema`, `validate_kpis` and `quadratic_answer_key` pass against Supabase; no secrets or personal data in the repository.
+
+| Area | Files / folders |
+|---|---|
+| Docs | `README.md`, `PROJECT_STATUS.md`, `docs/architecture/architecture.md`, `docs/project_phases/phase_10_final_documentation.md` |
 
 ---
 
@@ -215,24 +259,27 @@ AI-Supply-Chain-Analytics/
 ├── database/
 │   ├── schema/          # 001 star schema, 002 RLS (Phases 2-3)
 │   ├── seeds/           # 001 dim_date (Phase 3)
-│   └── migrations/      # 001 staging, 002 stage_file(), 003 load log, 004 KPI views (Phases 4-7)
+│   └── migrations/      # 001 staging, 002 stage_file(), 003 load log, 004 KPI views, 005 Quadratic access
 ├── n8n/
 │   ├── workflows/       # daily_orders_ingest.json (Phase 4)
 │   └── code/            # parse_csv_attachments.js (Phase 4)
 ├── src/
 │   ├── utils/           # db.py, data_quality.py
-│   ├── analytics/       # profile_raw_data.py, kpis.py, validate_kpis.py (Phase 7)
+│   ├── analytics/       # profile_raw_data.py, kpis.py, validate_kpis.py, quadratic_answer_key.py
 │   ├── db_setup/        # check_connection, apply_schema, migrate, verify_schema
 │   ├── transformation/  # clean.py (Phase 5)
 │   └── ingestion/       # load_star_schema.py (Phase 5), load_fx_rates.py (Phase 6)
-├── sql/                 # ad-hoc business queries (Phase 9)
-├── tests/               # 60 unit tests
-├── reports/             # kpi_analysis/kpi_summary.md (Phase 7), insights (Phase 9)
+├── tests/               # 61 unit tests
+├── reports/
+│   ├── kpi_analysis/      # kpi_summary.md (Phase 7)
+│   ├── quadratic/         # answer_key.md, validation.md (Phase 8)
+│   └── business_insights/ # business_insights.md (Phase 9)
 ├── notebooks/           # exploratory notebooks
 ├── docs/
 │   ├── architecture/
 │   ├── data_dictionary/
-│   └── project_phases/  # phase guides
+│   ├── project_phases/  # phase guides
+│   └── screenshots/quadratic/  # Quadratic results (Phase 8)
 ├── .env.example         # required environment variables (no real values)
 ├── requirements.txt
 └── PROJECT_STATUS.md
@@ -279,10 +326,13 @@ python -m src.ingestion.load_fx_rates
 
 # Phase 7: KPIs (SQL vs Python) + report
 python -m src.analytics.validate_kpis
+
+# Phase 8: answer key for the Quadratic prompts (SQL vs Python)
+python -m src.analytics.quadratic_answer_key
 ```
 
-Step-by-step guides: [Phase 3](docs/project_phases/phase_03_supabase_setup.md) · [Phase 4](docs/project_phases/phase_04_n8n_automation.md) · [Phase 5](docs/project_phases/phase_05_python_processing.md) · [Phase 6](docs/project_phases/phase_06_date_currency.md) · [Phase 7](docs/project_phases/phase_07_kpis.md)
+Step-by-step guides: [Phase 3](docs/project_phases/phase_03_supabase_setup.md) · [Phase 4](docs/project_phases/phase_04_n8n_automation.md) · [Phase 5](docs/project_phases/phase_05_python_processing.md) · [Phase 6](docs/project_phases/phase_06_date_currency.md) · [Phase 7](docs/project_phases/phase_07_kpis.md) · [Phase 8](docs/project_phases/phase_08_quadratic_ai.md) · [Phase 9](docs/project_phases/phase_09_business_insights.md) · [Phase 10](docs/project_phases/phase_10_final_documentation.md)
 
 ## Security
 
-No credentials are stored in this repository. All secrets (database password, API keys) are loaded from a local `.env` file, which is excluded by `.gitignore`; Gmail access is an OAuth credential stored inside n8n. See [.env.example](.env.example) for the required variables.
+No credentials are stored in this repository. All secrets (database password, API keys) are loaded from a local `.env` file, which is excluded by `.gitignore`; Gmail access is an OAuth credential stored inside n8n. Quadratic connects with its own read-only database login whose password is not stored here. See [.env.example](.env.example) for the required variables.

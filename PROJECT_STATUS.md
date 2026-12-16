@@ -13,6 +13,8 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 
 ## Current Phase
 
+**✅ Project complete (2026-12-16).** All 10 phases done. Phase 8: Quadratic connected read-only and checked against the answer key (KPIs exact; it valued USA orders with INR prices until checked). Phase 9: `reports/business_insights/business_insights.md`. Phase 10: final docs.
+
 **Phase 7: KPIs ✅ complete.** KPI views in Supabase match an independent Python calculation from the raw CSVs on all 80 rows. Overall OTIF 28.77 %, Line Fill Rate 65.95 %, Volume Fill Rate 96.60 %; all 35 customers below OTIF target. Next: **Phase 8, Quadratic AI**. Guide: `docs/project_phases/phase_07_kpis.md`, report: `reports/kpi_analysis/kpi_summary.md`.
 
 **Phase 6: Date & Currency ✅ complete.** 78 daily USD→INR rates (Open Exchange Rates) cover every order date; range 84.22–87.47. Next: **Phase 7, KPIs** (Python + SQL). Guide: `docs/project_phases/phase_06_date_currency.md`.
@@ -32,9 +34,9 @@ Reference material, kept locally and **not committed** because it is course cont
 | 5 | Python Data Processing | ✅ Complete |
 | 6 | Date & Currency | ✅ Complete |
 | 7 | Supply Chain KPI Development | ✅ Complete |
-| 8 | Quadratic AI Analysis | ⚪ Pending |
-| 9 | Business Insights | ⚪ Pending |
-| 10 | Final Documentation | ⚪ Pending |
+| 8 | Quadratic AI Analysis | ✅ Complete |
+| 9 | Business Insights | ✅ Complete |
+| 10 | Final Documentation | ✅ Complete |
 
 ## Completed Milestones
 
@@ -110,7 +112,12 @@ Reference material, kept locally and **not committed** because it is course cont
 
 ## Pending Milestones (Phase 8)
 
-- [ ] Quadratic AI analysis of the KPI data, validated against the SQL/Python numbers
+- [x] Migration 005 (`v_fact_summary`, `kpi_reader`), answer key (SQL = Python), Quadratic connected as `quadratic_reader`, validation + screenshots
+
+## Phases 9-10
+
+- [x] Business insights report
+- [x] Final documentation: README, architecture, phase guides 8-10
 
 ## Blockers
 
@@ -150,17 +157,24 @@ Reference material, kept locally and **not committed** because it is course cont
 | `src/db_setup/migrate.py` | Applies pending migrations |
 | `n8n/code/parse_csv_attachments.js` | n8n Code node: CSV attachments → JSON rows |
 | `docs/project_phases/phase_04_n8n_automation.md` | Phase 4 guide and steps |
+| `src/transformation/clean.py`, `src/ingestion/load_star_schema.py` | Phase 5 validation and loader |
+| `src/ingestion/load_fx_rates.py` | Phase 6 exchange rates |
+| `database/migrations/003`-`005` | Load log details, KPI views, Quadratic access |
+| `src/analytics/kpis.py`, `validate_kpis.py`, `quadratic_answer_key.py` | Phase 7-8 KPIs, cross-validation, answer key |
+| `reports/kpi_analysis/`, `reports/quadratic/`, `reports/business_insights/` | Generated and written reports |
+| `docs/screenshots/quadratic/` | Quadratic result screenshots |
+| `docs/project_phases/phase_05`-`phase_10` | Phase guides |
 
 ## Component Status
 
 | Component | Status |
 |---|---|
 | GitHub repository | ✅ Connected and pushed |
-| Database (Supabase) | ✅ Live: 10 tables + `schema_migrations`, RLS on, `dim_date` loaded, `stage_file()` installed, verified 42/42. Staging holds the 4 daily files (520 rows); star-schema tables still empty. |
+| Database (Supabase) | ✅ Live: star schema loaded (13,652 orders, 24,530 lines), 78 FX rates, KPI views, `v_fact_summary`, read-only role; migrations 001-005; `verify_schema` passes. |
 | n8n workflow | ✅ Built and tested end to end with India (226/128) and USA (109/57) emails; identical to source. Run manually (not published). |
-| Python implementation | Data-quality module, profiler, DB setup and migration scripts done. 26/26 tests pass. |
-| KPI validation | Not started |
-| Quadratic AI | Not connected |
+| Python implementation | ✅ Validation, loaders, FX, KPIs, answer key. 61/61 tests pass. |
+| KPI validation | ✅ SQL = Python on 80/80 rows |
+| Quadratic AI | ✅ Connected read-only; answers validated |
 
 ## GitHub Commit History
 
@@ -181,6 +195,13 @@ Reference material, kept locally and **not committed** because it is course cont
 | `3d5137e` | docs: record n8n credentials setup and SSL note |
 | `4667642` | feat: add n8n workflow template and link Code node items to emails |
 | `adc6d88` | docs: record successful India ingestion test through n8n |
+| `0309cb1` | docs: Phase 4 complete - India and USA emails ingested via n8n |
+| `398cf08` | feat: Phase 5 - validate and load the star schema |
+| `12395e2` | feat: add Open Exchange Rates loader for daily USD-INR rates (Phase 6) |
+| `b6499c0` | docs: Phase 6 complete - 78 daily USD-INR rates loaded |
+| `a3cce78` | docs: restructure README with phase-by-phase build journey |
+| `72ec3bd` | feat: Phase 7 - KPI views and Python cross-validation |
+| `bf6ab56` | feat: Quadratic access - fact summary view, read-only role, answer key (Phase 8) |
 
 Workflow: every commit is pushed to GitHub straight away (user's standing instruction, 2026-12-16).
 
@@ -196,6 +217,7 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 - Google OAuth app is in **testing mode**: the Gmail authorization expires every 7 days; reconnect the credential in n8n when it does.
 - A duplicate empty Google Cloud project `ornate-reef-517912-i3` (also named supply-chain-n8n) was created by mistake on 2026-12-16. It can be shut down (IAM & Admin → Settings).
 - The Google OAuth Client Secret was briefly visible in a screenshot during setup (stored only in n8n). Optional: rotate it in Google Cloud and update the n8n credential.
+- **Quadratic** valued USA orders with the INR price list until checked (see `reports/quadratic/validation.md`). Prompts 5 and 7 were run but not captured as screenshots.
 - GitHub CLI (`gh`) is not installed. It isn't needed for now, because Git pushes over HTTPS with saved credentials.
 - Git's credential helper is set to `store`, which saves your GitHub credential as plain text in your user profile. Switching to Git Credential Manager is recommended (see Phase 1 notes).
 
@@ -219,9 +241,13 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 | 2026-12-16 | Connect through Supabase's Session pooler | The direct connection host needs IPv6; the pooler works on IPv4 networks |
 | 2026-12-16 | RLS on every table with no policies | Supabase exposes `public` tables via its REST API; RLS blocks that, while the `postgres` user (pipeline) bypasses it |
 | 2026-12-16 | Schema applied by a Python script in one transaction, not pasted into the SQL editor | Reproducible, all-or-nothing, refuses to overwrite existing tables |
+| 2026-12-16 | Quadratic gets its own read-only login (`kpi_reader` group, RLS read policies) | An AI tool must never be able to change data; password set by the user only |
+| 2026-12-16 | Screenshots committed with the account name cropped out | No personal information in the repository |
 | 2026-12-15 | Raw dataset CSVs are committed (user choice; replaces the earlier ignore-by-default rule) | Lets anyone reproduce the project from a clone. Small (~2.4 MB). Course credited in `data/README.md`. `data/raw/** -text` keeps the bytes unchanged. Processed outputs stay ignored. |
 
 ## Next Recommended Action
 
-1. Start Phase 8 (Quadratic AI): connect Quadratic to the KPI views (read-only) and validate its answers against `kpi_summary.md`.
-3. Consider resetting the Supabase database password: it was pasted into the chat once (then update `.env`).
+Project complete. Optional follow-ups:
+1. Reset the Supabase database password (it was pasted into the chat once), then update `.env` and the n8n credential.
+2. Hardening: Supabase CA certificate in n8n, rotate the Google client secret, shut down the duplicate Google Cloud project.
+3. Publish the n8n workflow for automatic polling, and schedule `load_star_schema` after each email.
