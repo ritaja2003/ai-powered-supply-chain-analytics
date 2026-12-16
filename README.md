@@ -2,7 +2,7 @@
 
 An end-to-end, automated analytics pipeline that ingests daily sales data from email, stores it in a cloud PostgreSQL star schema, calculates supply chain KPIs (OTIF, fill rates), and turns them into business insights using AI.
 
-> **Status:** Phases 1–2 of 10 complete. Phase 3 (PostgreSQL / Supabase Setup) in progress. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
+> **Status:** Phases 1–3 of 10 complete. Next: Phase 4 (n8n Automation). See [PROJECT_STATUS.md](PROJECT_STATUS.md) for live progress.
 
 ---
 
@@ -133,7 +133,7 @@ Full walkthrough: [phase_03_supabase_setup.md](docs/project_phases/phase_03_supa
 |---|---|---|
 | 1 | Project Initialization | ✅ Complete |
 | 2 | Dataset Exploration & Data Dictionary | ✅ Complete |
-| 3 | PostgreSQL / Supabase Setup | 🟡 In progress |
+| 3 | PostgreSQL / Supabase Setup | ✅ Complete |
 | 4 | n8n Automation | Pending |
 | 5 | Python Data Processing | Pending |
 | 6 | Date & Currency Transformation | Pending |

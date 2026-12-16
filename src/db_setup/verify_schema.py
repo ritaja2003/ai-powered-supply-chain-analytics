@@ -7,7 +7,7 @@ Checks (structure):
   - every table from database/schema exists, has a primary key and has RLS on
   - every expected foreign key exists
   - fact_order_lines.on_time / in_full / otif are generated columns
-  - dim_date holds 730 days, 2025-01-01 → 2026-12-31
+  - dim_date holds 730 days, 2025-01-01 -> 2026-12-31
 
 Checks (behaviour), inside a transaction that is ALWAYS rolled back, so no
 test data is left behind:
@@ -118,8 +118,8 @@ def check_structure(conn: Connection, r: Results) -> None:
     ).one()
     r.check(
         (n, lo, hi) == DIM_DATE_EXPECTED,
-        "dim_date has 730 days, 2025-01-01 → 2026-12-31",
-        f"got {n} rows, {lo} → {hi}",
+        "dim_date has 730 days, 2025-01-01 -> 2026-12-31",
+        f"got {n} rows, {lo} -> {hi}",
     )
 
 
@@ -166,7 +166,7 @@ def check_behaviour(conn: Connection, r: Results) -> None:
 
         market = conn.execute(text(
             "SELECT market FROM dim_customers WHERE customer_id = :c"), {"c": TEST_CUSTOMER}).scalar()
-        r.check(market == "India", "dim_customers.market derived from currency (INR → India)", f"got {market!r}")
+        r.check(market == "India", "dim_customers.market derived from currency (INR -> India)", f"got {market!r}")
 
         # Late (actual after agreed) and short (90 of 100). Supplied flags say true: they must be ignored.
         _line(conn, TEST_PRODUCT, "2025-05-20", "2025-05-22", 100, 90)
@@ -174,7 +174,7 @@ def check_behaviour(conn: Connection, r: Results) -> None:
             "SELECT on_time, in_full, otif FROM fact_order_lines WHERE order_id = :o"),
             {"o": TEST_ORDER}).one()
         r.check(tuple(flags) == (False, False, False),
-                "late + short line → on_time/in_full/otif all false (supplied 'true' ignored)",
+                "late + short line -> on_time/in_full/otif all false (supplied 'true' ignored)",
                 f"got {tuple(flags)}")
 
         conn.execute(text(
@@ -184,7 +184,7 @@ def check_behaviour(conn: Connection, r: Results) -> None:
             "SELECT on_time, in_full, otif FROM fact_order_lines WHERE order_id = :o"),
             {"o": TEST_ORDER}).one()
         r.check(tuple(flags) == (True, True, True),
-                "early + full line → all flags true (recomputed on update)", f"got {tuple(flags)}")
+                "early + full line -> all flags true (recomputed on update)", f"got {tuple(flags)}")
 
         conn.execute(text("DELETE FROM fact_order_lines WHERE order_id = :o"), {"o": TEST_ORDER})
         _rejected(conn, "order_qty = 0 is rejected (CHECK)", r,

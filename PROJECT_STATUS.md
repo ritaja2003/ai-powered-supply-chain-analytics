@@ -13,7 +13,7 @@ An automated pipeline: Gmail → n8n → PostgreSQL (Supabase) → Python/Pandas
 
 ## Current Phase
 
-**Phase 3: PostgreSQL / Supabase Setup 🟡 in progress.** SQL, setup scripts and offline tests are ready. Waiting for the user to create the Supabase project and fill in `.env`. Guide: `docs/project_phases/phase_03_supabase_setup.md`.
+**Phase 3: PostgreSQL / Supabase Setup ✅ complete.** The star schema is live in Supabase and passed all 32 verification checks. Next: **Phase 4, n8n Automation**.
 
 Reference material, kept locally and **not committed** because it is course content: `C:\Users\Admin\Downloads\end-to-end-supply-chain-analytics-project-using-ai-tools-quadratic-n8n\` contains setup PDFs (n8n local host, Supabase, Gmail OAuth), `Supply_Chain_Concepts.pdf`, `SC_Concepts_Example.xlsx`, `Quadratic_Excerises.pdf` and `Required_Prompts.pdf`.
 
@@ -23,7 +23,7 @@ Reference material, kept locally and **not committed** because it is course cont
 |---|---|---|
 | 1 | Project Initialization | ✅ Complete |
 | 2 | Dataset Exploration | ✅ Complete |
-| 3 | PostgreSQL / Supabase Setup | 🟡 In progress |
+| 3 | PostgreSQL / Supabase Setup | ✅ Complete |
 | 4 | n8n Automation | ⚪ Pending |
 | 5 | Python Data Processing | ⚪ Pending |
 | 6 | Date & Currency Transformation | ⚪ Pending |
@@ -57,7 +57,7 @@ Reference material, kept locally and **not committed** because it is course cont
 - [x] DDL draft: `database/schema/001_star_schema.sql` (not executed yet: no local PostgreSQL; runs in Phase 3)
 - [x] Schema assumptions re-checked on the CSVs (line customer/date = order header, every order has lines, agreed ≥ placement date)
 
-### Phase 3 (in progress)
+### Phase 3
 - [x] DB connection helper `src/utils/db.py` (settings from `.env`, placeholder detection, password never printed)
 - [x] `002_enable_rls.sql` (blocks Supabase's public API) and `seeds/001_dim_date.sql` (730 days)
 - [x] Setup scripts: `check_connection`, `apply_schema` (one transaction, refuses to overwrite), `verify_schema` (structure + behaviour, test rows rolled back)
@@ -65,16 +65,19 @@ Reference material, kept locally and **not committed** because it is course cont
 - [x] `psycopg2-binary` 2.9.13 installed (already in requirements.txt)
 - [x] Phase 3 guide: `docs/project_phases/phase_03_supabase_setup.md`
 
-## Pending Milestones (Phase 3)
+- [x] Supabase project created by the user (Tokyo, PostgreSQL 17.12); `.env` filled in locally, git-ignored
+- [x] `check_connection`: connected through the Session pooler (2026-12-16)
+- [x] `apply_schema`: 8 tables, RLS and 730 `dim_date` rows created in one transaction
+- [x] `verify_schema`: 32/32 checks passed (tables, PKs, RLS, 8 FKs, generated flags, calendar, F4 flag logic, CHECK and FK rejections); test rows rolled back and confirmed gone
 
-- [ ] User creates the Supabase project and fills in `.env` (password never in chat)
-- [ ] `python -m src.db_setup.check_connection` succeeds
-- [ ] `python -m src.db_setup.apply_schema` creates the schema and fills `dim_date`
-- [ ] `python -m src.db_setup.verify_schema` reports all checks passed
+## Pending Milestones (Phase 4)
+
+- [ ] Plan the n8n workflow (Gmail trigger → attachment → validation → load)
+- [ ] Load the historical CSVs into the star schema
 
 ## Blockers
 
-- Waiting for the user to create the Supabase project and fill in `.env` (only the user can do this).
+- None.
 
 ## Files Created / Modified
 
@@ -111,7 +114,7 @@ Reference material, kept locally and **not committed** because it is course cont
 | Component | Status |
 |---|---|
 | GitHub repository | ✅ Connected and pushed |
-| Database (Supabase) | Schema SQL and setup scripts ready; project not created yet |
+| Database (Supabase) | ✅ Live: 8 tables, RLS on, `dim_date` loaded, verified 32/32. Fact and dimension tables still empty. |
 | n8n workflow | Not created |
 | Python implementation | Data-quality module, profiler and DB setup scripts done. 22/22 tests pass. |
 | KPI validation | Not started |
@@ -128,6 +131,8 @@ Reference material, kept locally and **not committed** because it is course cont
 | `c03bb8b` | feat: add data-quality checks and raw data profiler |
 | `e84584f` | docs: add data dictionary and star schema design; complete Phase 2 |
 | `c0f62d7` | docs: record Phase 2 commits in PROJECT_STATUS |
+| `749c450` | feat: add Supabase setup scripts, RLS and dim_date seed (Phase 3) |
+| `17d4dbf` | docs: record Supabase project region and creation settings |
 
 Workflow: every commit is pushed to GitHub straight away (user's standing instruction, 2026-12-16).
 
@@ -135,6 +140,7 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 
 - **Data:** India daily file: `On Time` flag contradicts the dates on 93/226 lines (finding F4). Handled: flags are recalculated.
 - **Data:** daily files contain actual delivery dates after the file date. The data is simulated (finding F5).
+- The Supabase database password was pasted into the chat on 2026-12-16. The user chose to keep it; resetting it is recommended (Project Settings → Database), followed by updating `.env`.
 - GitHub CLI (`gh`) is not installed. It isn't needed for now, because Git pushes over HTTPS with saved credentials.
 - Git's credential helper is set to `store`, which saves your GitHub credential as plain text in your user profile. Switching to Git Credential Manager is recommended (see Phase 1 notes).
 
@@ -158,5 +164,5 @@ Workflow: every commit is pushed to GitHub straight away (user's standing instru
 
 ## Next Recommended Action
 
-1. User: create the Supabase project and fill in `.env` (steps 1–2 of the Phase 3 guide).
-2. Run `check_connection`, then `apply_schema`, then `verify_schema`, and record the real results here.
+1. Start Phase 4 (n8n Automation): explain the workflow design, then set up n8n.
+2. Consider resetting the Supabase database password: it was pasted into the chat once (then update `.env`).

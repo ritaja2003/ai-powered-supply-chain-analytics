@@ -77,7 +77,10 @@ Then look at the tables in Supabase → **Table Editor**. Supabase's **Security 
 - No Supabase API keys are needed for this project, because we connect directly to PostgreSQL.
 
 ## Status
+✅ Complete, 2026-12-16.
 - [x] SQL, scripts and offline tests written (22/22 tests pass)
-- [ ] Supabase project created (user)
-- [ ] `.env` filled in (user)
-- [ ] Connection, apply and verify run against the real database
+- [x] Supabase project created by the user: Tokyo `ap-northeast-1`, PostgreSQL 17.12
+- [x] `.env` filled in by the user (git-ignored)
+- [x] `check_connection`: connected through the Session pooler
+- [x] `apply_schema`: all 3 SQL files ran in one transaction
+- [x] `verify_schema`: **32/32 checks passed**. Afterwards all fact/dimension tables had 0 rows (test data rolled back) and `dim_date` had 730 rows.
