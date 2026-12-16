@@ -110,6 +110,10 @@ Reference material, kept locally and **not committed** because it is course cont
 | `ef42c9e` | docs: mark Phase 1 complete and record GitHub setup |
 | `56a0d62` | docs: add dataset layout and record Phase 2 data intake |
 | `04cb5f6` | data: commit raw source CSVs for reproducibility |
+| `c03bb8b` | feat: add data-quality checks and raw data profiler |
+| `e84584f` | docs: add data dictionary and star schema design; complete Phase 2 |
+
+Workflow: every commit is pushed to GitHub straight away (user's standing instruction, 2026-12-16).
 
 ## Known Issues
 
